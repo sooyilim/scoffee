@@ -1,0 +1,47 @@
+/*
+ * Design tokens for the walkthrough. The palette comes from the printed menu
+ * (paper, ink) and the café renders (lamp amber, timber, night behind the stills).
+ */
+
+:root {
+    --paper: #F1E9DA;
+    --parchment: #EBDDC3;
+    --parchment-shade: #D8C29E;
+    --ink: #3A2318;
+    --ink-soft: #6A5345;
+    /* Decorative only: too light for small text on paper. */
+    --copper: #B5651D;
+    /* Warm lamp light: focus rings and the door glow over the stills. */
+    --amber: #F2B562;
+    --night: #1C110B;
+    /* Controls laid over imagery. */
+    --glass: rgb(28 17 11 / 0.62);
+    --glass-border: rgb(246 235 218 / 0.22);
+    --on-glass: #F6EBDA;
+    --on-glass-soft: rgb(246 235 218 / 0.74);
+
+    /* Type. @fonts emits each --font-* stack (see vite.config.js); these fallbacks apply only if it is missing. */
+    --font-display: var(--font-fraunces, Georgia, serif);
+    --font-type: var(--font-courier-prime, 'Courier New', monospace);
+    --font-body: var(--font-inter, system-ui, sans-serif);
+    --tracking-wide: 0.14em;
+
+    /* Motion. GSAP timelines take their durations from src/config/timings.ts; these are for CSS-only feedback. */
+    --ease-camera: cubic-bezier(0.45, 0, 0.2, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --feedback: 180ms;
+
+    /* Size and layering. */
+    --target-min: 44px;
+    --radius-small: 0.5rem;
+    --radius-pill: 999px;
+    --edge: max(1rem, env(safe-area-inset-left, 0px));
+    --z-stage: 0;
+    --z-hotspots: 10;
+    --z-product: 20;
+    --z-chrome: 30;
+    --z-panel: 40;
+
+    /* Paper grain: tiled SVG fractal noise, mapped to faint ink speckles. */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .14 0 0 0 0 .09 0 0 0 .3 -.11'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}

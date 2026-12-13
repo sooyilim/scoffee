@@ -1,0 +1,10 @@
+{
+    "minimumOrderNote": "Kindly note: We have a 2 scone minimum per order to ensure quality packing & consistency.",
+    "minimumScones": 2,
+    "currency": "RM",
+    "instagram": { "handle": "@scoffee.ch", "url": "https://www.instagram.com/scoffee.ch/" },
+    "facebook": { "name": "Scoffee.ch", "url": "https://www.facebook.com/Scoffee.ch" },
+    "whatsapp": { "number": "60164129889", "label": "+60 16-412 9889" },
+    "address": null,
+    "hours": null
+}

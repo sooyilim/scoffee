@@ -1,0 +1,96 @@
+{
+    "baseIngredients": [
+        { "id": "flour", "name": "flour" },
+        { "id": "baking-powder", "name": "baking powder" },
+        { "id": "sugar", "name": "sugar" },
+        { "id": "salt", "name": "salt" },
+        { "id": "whipping-cream", "name": "whipping cream" },
+        { "id": "butter", "name": "Anchor butter" },
+        { "id": "egg", "name": "egg" }
+    ],
+    "flavours": [
+        {
+            "id": "classic",
+            "accent": "#C98F2E",
+            "bagInk": "#502B01",
+            "name": "Classic",
+            "description": "Ultra buttery with a hint of sweet tanginess",
+            "price": "4.5",
+            "extraIngredients": []
+        },
+        {
+            "id": "cranberry",
+            "accent": "#A83246",
+            "bagInk": "#600408",
+            "name": "Cranberry",
+            "description": "Refreshing and vibrant with real cranberries, not overly sweet",
+            "price": "5.5",
+            "extraIngredients": [{ "id": "cranberries", "name": "cranberries" }]
+        },
+        {
+            "id": "raisin",
+            "accent": "#6E4632",
+            "bagInk": "#6B2505",
+            "name": "Raisin",
+            "description": "Lightly sweet and filled with raisins",
+            "price": "5.5",
+            "extraIngredients": [{ "id": "raisins", "name": "raisins" }]
+        },
+        {
+            "id": "oreo",
+            "accent": "#2E2724",
+            "bagInk": "#080604",
+            "name": "Oreo",
+            "description": "Oreo cookie crumbs, loaded with Oreos",
+            "price": "5.5",
+            "extraIngredients": [{ "id": "oreo-cookies", "name": "Oreo cookies" }]
+        },
+        {
+            "id": "earl-grey",
+            "accent": "#5F6F80",
+            "bagInk": "#96671C",
+            "name": "Earl Grey",
+            "description": "Tender, crumbly, and flaky with a delicate note of earl grey tea",
+            "price": "5.5",
+            "extraIngredients": [{ "id": "earl-grey-tea", "name": "Earl Grey tea" }]
+        },
+        {
+            "id": "matcha-cream-cheese",
+            "accent": "#6E8B3D",
+            "bagInk": "#483E07",
+            "name": "Matcha Cream Cheese",
+            "description": "Soft and earthy with a creamy matcha-infused center",
+            "price": "7.5",
+            "extraIngredients": [
+                { "id": "matcha", "name": "matcha powder" },
+                { "id": "cream-cheese", "name": "cream cheese" },
+                { "id": "cranberries", "name": "cranberries, in the cream cheese" }
+            ]
+        },
+        {
+            "id": "chocolate-cream-cheese",
+            "accent": "#5A3022",
+            "bagInk": "#512E22",
+            "name": "Chocolate Cream Cheese",
+            "description": "Deep cocoa richness balanced with a hint of bittersweet creaminess",
+            "price": "7.5",
+            "extraIngredients": [
+                { "id": "cream-cheese", "name": "cream cheese" },
+                { "id": "chocolate", "name": "melted chocolate" },
+                { "id": "chocolate-chips", "name": "chocolate chips" }
+            ]
+        },
+        {
+            "id": "lemon-coffee",
+            "accent": "#B8921C",
+            "bagInk": "#AE4B0A",
+            "name": "Lemon Coffee",
+            "description": "Zesty lemon meets smooth coffee in a soft, crumbly scone",
+            "price": "5.5",
+            "extraIngredients": [
+                { "id": "lemon", "name": "lemon" },
+                { "id": "coffee", "name": "coffee" }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,1232 @@
+/*
+ * Controls and the flavour's details: door cue, skip, back, switcher, loader,
+ * Find us and placeholder stamps. Controls laid over the stills are glass; the
+ * flavour's details are light type straight over the blurred cabinet; the
+ * Find us panel is parchment, set like the printed menu.
+ * Every animation and transition sits in the no-preference block near the end,
+ * so a visitor who asks for reduced motion gets none.
+ */
+
+:root {
+    /* Fixed controls keep this far from the edge, and clear of notches and the home indicator. */
+    --ui-gutter: 1rem;
+    --ui-inset-top: max(var(--ui-gutter), env(safe-area-inset-top, 0px));
+    --ui-inset-right: max(var(--ui-gutter), env(safe-area-inset-right, 0px));
+    --ui-inset-bottom: max(var(--ui-gutter), env(safe-area-inset-bottom, 0px));
+    --ui-inset-left: max(var(--ui-gutter), env(safe-area-inset-left, 0px));
+    /* A scene raises this to lift Skip intro and Find us above something it shows along the bottom. */
+    --ui-bottom-clearance: 0px;
+
+    --glass-hover: rgb(28 17 11 / 0.78);
+    /* Chips skip the backdrop blur, so they are a little darker to stay readable. */
+    --glass-solid: rgb(28 17 11 / 0.76);
+    --glass-border-hover: rgb(246 235 218 / 0.42);
+    --glass-blur: blur(12px) saturate(1.15);
+    --glass-shadow: 0 0.5rem 1.5rem -0.75rem rgb(0 0 0 / 0.55);
+
+    /* Paper. Amber is too light to ring a focused control on parchment, so paper uses a toasted copper (5:1). */
+    --rule-ink: rgb(58 35 24 / 0.6);
+    --focus-on-paper: #8C4A14;
+    --paper-edge: rgb(128 82 36 / 0.36);
+    --paper-light: radial-gradient(130% 90% at 28% 8%, rgb(255 246 225 / 0.42), transparent 62%);
+    /* Aged paper warms towards its edges. */
+    --paper-burn: radial-gradient(ellipse 90% 80% at 50% 45%, transparent 55%, rgb(160 104 46 / 0.2) 100%);
+    --paper-shadow:
+        inset 0 0 0 1px rgb(255 250 240 / 0.35),
+        inset 0 0 2.5rem 0.125rem var(--paper-edge),
+        0 0 0 1px rgb(58 35 24 / 0.16),
+        0 0.5rem 1rem -0.5rem rgb(20 10 5 / 0.45),
+        0 1.75rem 3.5rem -1.25rem rgb(20 10 5 / 0.6);
+    /* Two rows of short typed dashes, like the rules on the reference card. */
+    --typed-rule:
+        repeating-linear-gradient(90deg, var(--rule-ink) 0 3px, transparent 3px 4px) top / 100% 1px no-repeat,
+        repeating-linear-gradient(90deg, var(--rule-ink) 0 3px, transparent 3px 4px) bottom / 100% 1px no-repeat;
+
+    /* The product scene may override these on the details' container. */
+    --flavour-details-width: 26rem;
+    --flavour-details-max-height: calc(100dvh - var(--ui-inset-top) - var(--ui-inset-bottom) - 2rem);
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --ui-gutter: 1.5rem;
+    }
+}
+
+.ui-visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+}
+
+/* Glass controls over the stills: Skip intro, All flavours, Find us. */
+
+.ui-glass {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
+    margin: 0;
+    padding: 0.5rem 1.125rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    color: var(--on-glass);
+    font: 500 0.875rem / 1.2 var(--font-body);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.ui-glass__icon {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ui-glass:focus-visible,
+.back-to-flavours__walk-in:focus-visible,
+.flavour-switcher__chip:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 3px;
+}
+
+@media (hover: hover) {
+    .ui-glass:hover {
+        border-color: var(--glass-border-hover);
+        background: var(--glass-hover);
+    }
+}
+
+/* Door cue: a transparent button over the door on the exterior still. */
+
+.door-cue {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: var(--z-hotspots);
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: var(--on-glass);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.door-cue:disabled {
+    cursor: default;
+}
+
+.door-cue:focus-visible {
+    outline: 3px solid var(--amber);
+    outline-offset: 4px;
+}
+
+/* Lamp light: a halo round the frame and a soft wash on the door's face. */
+.door-cue__glow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.door-cue__glow::before,
+.door-cue__glow::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    opacity: 0.8;
+}
+
+.door-cue__glow::before {
+    inset: -0.25rem;
+    box-shadow:
+        0 0 0 1px rgb(255 200 120 / 0.75),
+        0 0 1rem 0.125rem rgb(255 190 105 / 0.65),
+        0 0 3rem 0.75rem rgb(242 181 98 / 0.35),
+        inset 0 0 1.5rem 0.25rem rgb(255 190 105 / 0.45);
+}
+
+.door-cue__glow::after {
+    inset: 0;
+    background: radial-gradient(ellipse 80% 65% at 50% 55%, rgb(255 196 112 / 0.3), transparent 75%);
+}
+
+.door-cue__label {
+    position: absolute;
+    top: 72%;
+    left: 50%;
+    translate: -50% -50%;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    color: var(--on-glass);
+    font: 500 0.8125rem / 1.2 var(--font-body);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.door-cue--glowing .door-cue__label,
+.door-cue:focus-visible .door-cue__glow,
+.door-cue:focus-visible .door-cue__label {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .door-cue:hover .door-cue__glow,
+    .door-cue:hover .door-cue__label {
+        opacity: 1;
+    }
+}
+
+.door-cue:disabled .door-cue__glow,
+.door-cue:disabled .door-cue__label {
+    opacity: 0;
+}
+
+/* Scroll cue: a small glass label low on the storefront, shown with the door cue, clear of Skip intro and Find us. */
+
+.scroll-cue {
+    position: absolute;
+    bottom: calc(var(--ui-inset-bottom) + var(--target-min) + 1rem);
+    left: 50%;
+    z-index: var(--z-hotspots);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0.4rem 0.8rem;
+    translate: -50% 0;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    color: var(--on-glass);
+    font: 500 0.8125rem / 1.2 var(--font-body);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scroll-cue--visible {
+    opacity: 1;
+}
+
+.scroll-cue__icon {
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/*
+ * Beacon: a solid dot with rings of lamp light that grow out of it and fade,
+ * after resources/reference/pulsing-effect.mov. Its parent places it (by its
+ * centre) and shows it; the stage sets --beacon-pulse from TIMINGS.beaconPulse.
+ * Each ring lives two pulses, so a fading ring is still out there when the next
+ * one starts. With reduced motion it is a steady dot and halo.
+ */
+
+.beacon {
+    /* Grows with the screen, so it stays easy to spot on a desktop and never covers a scone on a phone. */
+    --beacon-size: clamp(0.875rem, 1.5vw, 1.375rem);
+
+    position: absolute;
+    inline-size: var(--beacon-size);
+    block-size: var(--beacon-size);
+    translate: -50% -50%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.beacon__core,
+.beacon__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+}
+
+.beacon__core {
+    background: var(--on-glass);
+    box-shadow:
+        0 0 0 2px var(--amber),
+        0 1px 4px rgb(28 17 11 / 0.55);
+}
+
+/* A little paler than the lamp amber, so the rings still read over a busy photo. */
+.beacon__ring {
+    background: color-mix(in srgb, var(--amber) 70%, var(--on-glass));
+    opacity: 0.45;
+    scale: 1.6;
+}
+
+/* On the door, the beacon sits on the handle. */
+.door-cue .beacon {
+    --beacon-size: clamp(1rem, 1.65vw, 1.5rem);
+
+    top: 55%;
+    left: 84%;
+}
+
+.door-cue--glowing .beacon,
+.door-cue:focus-visible .beacon {
+    opacity: 1;
+}
+
+.door-cue:disabled .beacon {
+    opacity: 0;
+}
+
+/* Skip intro and Find us share the bottom corners. */
+
+.skip-intro {
+    position: fixed;
+    right: var(--ui-inset-right);
+    bottom: calc(var(--ui-inset-bottom) + var(--ui-bottom-clearance));
+    z-index: var(--z-chrome);
+}
+
+.skip-intro[hidden] {
+    display: none;
+}
+
+/* The café overview and back, top left at the cabinet; the bell's sound switch, top right. */
+
+.overview-toggle {
+    position: fixed;
+    top: var(--ui-inset-top);
+    left: var(--ui-inset-left);
+    z-index: var(--z-chrome);
+}
+
+.sound-toggle {
+    position: fixed;
+    top: var(--ui-inset-top);
+    right: var(--ui-inset-right);
+    z-index: var(--z-chrome);
+}
+
+.overview-toggle[hidden] {
+    display: none;
+}
+
+.overview-toggle[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.sound-toggle[aria-pressed='false'] {
+    color: var(--on-glass-soft);
+}
+
+/* All flavours, top left, and the quieter Walk in from the street beside it. */
+
+.back-to-flavours {
+    position: fixed;
+    top: var(--ui-inset-top);
+    left: var(--ui-inset-left);
+    z-index: var(--z-chrome);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    max-inline-size: calc(100vw - var(--ui-inset-left) - var(--ui-inset-right));
+}
+
+.back-to-flavours[hidden] {
+    display: none;
+}
+
+.back-to-flavours__walk-in {
+    box-sizing: border-box;
+    min-block-size: var(--target-min);
+    margin: 0;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: rgb(28 17 11 / 0.42);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    color: var(--on-glass);
+    font: 400 0.8125rem / 1.2 var(--font-body);
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-decoration-color: rgb(246 235 218 / 0.45);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+@media (hover: hover) {
+    .back-to-flavours__walk-in:hover {
+        background: var(--glass);
+        text-decoration-color: currentColor;
+    }
+}
+
+/* The flavour's details beside the scone: light type straight over the blurred cabinet, as on a counter at night. */
+
+.flavour-details {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    inline-size: var(--flavour-details-width);
+    max-inline-size: 100%;
+    max-block-size: var(--flavour-details-max-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: rgb(246 235 218 / 0.3) transparent;
+    scrollbar-width: thin;
+    color: var(--on-glass);
+    text-align: start;
+    /* Lifts the light type off the brightest lamps in the blurred cabinet behind it. */
+    text-shadow: 0 1px 0.75rem rgb(20 10 5 / 0.55);
+}
+
+.flavour-details__place {
+    margin: 0;
+    color: var(--amber);
+    font: 400 0.8125rem / 1.3 var(--font-type);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+}
+
+.flavour-details__name {
+    margin: 0;
+    color: var(--on-glass);
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 4.2vw, 4rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+.flavour-details__name:focus {
+    outline: none;
+}
+
+.flavour-details__name:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+}
+
+.flavour-details__description {
+    margin: 0;
+    color: var(--on-glass-soft);
+    font: 400 1.0625rem / 1.55 var(--font-body);
+    text-wrap: pretty;
+}
+
+.flavour-details__heading {
+    margin: 0.5rem 0 0;
+    padding-block-start: 0.875rem;
+    border-block-start: 1px solid rgb(246 235 218 / 0.18);
+    color: var(--on-glass-soft);
+    font: 700 0.75rem / 1.3 var(--font-type);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+}
+
+.flavour-details__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.flavour-details__item {
+    border-block-end: 1px solid rgb(246 235 218 / 0.1);
+    font: 400 1rem / 1.3 var(--font-body);
+}
+
+/* What makes the flavour comes first, in bold. */
+.flavour-details__item--extra {
+    font-weight: 600;
+}
+
+.flavour-details__ingredient {
+    display: block;
+}
+
+.flavour-details__ingredient::first-letter {
+    text-transform: uppercase;
+}
+
+/* The ones that do not float round the scone: quieter, with nothing to point at. */
+.flavour-details__ingredient--plain {
+    padding-block: 0.75rem;
+    color: rgb(246 235 218 / 0.66);
+}
+
+/* The ones that do: point at one (hover, focus or tap) to find it on the scone. */
+.flavour-details__point {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    inline-size: 100%;
+    min-block-size: var(--target-min);
+    margin: 0;
+    padding: 0.5rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-shadow: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.flavour-details__point--pointed {
+    color: var(--amber);
+}
+
+.flavour-details__point:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+}
+
+/* A small lamp-coloured dot marks each one. */
+.flavour-details__marker {
+    flex: none;
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background: var(--amber);
+    opacity: 0.75;
+}
+
+.flavour-details__point--pointed .flavour-details__marker {
+    opacity: 1;
+    box-shadow: 0 0 0 0.25rem rgb(242 181 98 / 0.25);
+}
+
+@media (hover: hover) {
+    .flavour-details__point:hover {
+        color: var(--amber);
+    }
+}
+
+@media (max-width: 40rem) {
+    .flavour-details__name {
+        font-size: 2.25rem;
+    }
+}
+
+/* Flavour switcher: "strip" along the foot of the product, "shelf" under the cabinet on phones. */
+
+.flavour-switcher__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.flavour-switcher__item {
+    flex: none;
+}
+
+.flavour-switcher__chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    margin: 0;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill);
+    background: var(--glass-solid);
+    color: var(--on-glass);
+    font: 500 0.8125rem / 1.2 var(--font-body);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.flavour-switcher__chip[aria-current='true'] {
+    border-color: var(--paper);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: default;
+}
+
+.flavour-switcher__chip[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: default;
+}
+
+@media (hover: hover) {
+    .flavour-switcher__chip:not([aria-current='true'], [aria-disabled='true']):hover {
+        border-color: var(--glass-border-hover);
+        background: var(--glass-hover);
+    }
+}
+
+/* Room inside the scroller for the focus ring, which would otherwise be clipped. */
+.flavour-switcher--shelf .flavour-switcher__list {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 0.375rem var(--ui-inset-right) 0.375rem var(--ui-inset-left);
+    scroll-padding-inline: var(--ui-inset-left) var(--ui-inset-right);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--ui-gutter), #000 calc(100% - var(--ui-gutter)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--ui-gutter), #000 calc(100% - var(--ui-gutter)), transparent);
+}
+
+.flavour-switcher--shelf .flavour-switcher__list::-webkit-scrollbar {
+    display: none;
+}
+
+.flavour-switcher--shelf .flavour-switcher__item {
+    scroll-snap-align: center;
+}
+
+.flavour-switcher--shelf .flavour-switcher__chip {
+    min-block-size: 3.25rem;
+    padding: 0.75rem 1.125rem;
+    font-size: 0.9375rem;
+}
+
+/* The strip: each flavour with a small photo, in the typewriter face, along a lamp-lit rule like a shelf of the cabinet. */
+.flavour-switcher--strip .flavour-switcher__list {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block-start: 0.5rem;
+    border-block-start: 1px solid rgb(242 181 98 / 0.25);
+}
+
+.flavour-switcher--strip .flavour-switcher__item {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+}
+
+.flavour-switcher--strip .flavour-switcher__chip {
+    gap: 0.625rem;
+    max-inline-size: 12rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.25rem;
+    border-color: transparent;
+    border-radius: 0.75rem;
+    background: transparent;
+    color: var(--on-glass-soft);
+    font-family: var(--font-type);
+    font-weight: 400;
+    letter-spacing: 0;
+    white-space: normal;
+    text-align: start;
+    text-shadow: 0 1px 0.5rem rgb(20 10 5 / 0.6);
+}
+
+/*
+ * Each flavour's whole scone, cut out, floating over a soft shadow on the rule. Each bobs on its own beat
+ * (--float-delay, set per item below), and its shadow tightens as it rises. The open flavour's scone is a
+ * little larger, in warm lamp light; pointing at another lifts it.
+ */
+.flavour-switcher__float {
+    position: relative;
+    flex: none;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+}
+
+.flavour-switcher__float::after {
+    content: '';
+    position: absolute;
+    bottom: -0.2rem;
+    left: 50%;
+    inline-size: 70%;
+    block-size: 0.45rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(12 6 3 / 0.55), transparent);
+    translate: -50% 0;
+}
+
+.flavour-switcher__thumb {
+    position: relative;
+    z-index: 1;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    opacity: 0.86;
+    filter: drop-shadow(0 0.25rem 0.35rem rgb(12 6 3 / 0.45));
+}
+
+.flavour-switcher__item:nth-child(8n + 1) {
+    --float-delay: 0s;
+}
+
+.flavour-switcher__item:nth-child(8n + 2) {
+    --float-delay: -1.9s;
+}
+
+.flavour-switcher__item:nth-child(8n + 3) {
+    --float-delay: -0.7s;
+}
+
+.flavour-switcher__item:nth-child(8n + 4) {
+    --float-delay: -2.6s;
+}
+
+.flavour-switcher__item:nth-child(8n + 5) {
+    --float-delay: -1.2s;
+}
+
+.flavour-switcher__item:nth-child(8n + 6) {
+    --float-delay: -3.1s;
+}
+
+.flavour-switcher__item:nth-child(8n + 7) {
+    --float-delay: -0.4s;
+}
+
+.flavour-switcher__item:nth-child(8n + 8) {
+    --float-delay: -2.2s;
+}
+
+.flavour-switcher--strip .flavour-switcher__chip[aria-current='true'] {
+    border-color: transparent;
+    background: transparent;
+    color: var(--on-glass);
+    font-weight: 700;
+}
+
+.flavour-switcher--strip .flavour-switcher__chip[aria-current='true'] .flavour-switcher__thumb {
+    opacity: 1;
+    scale: 1.14;
+    filter: drop-shadow(0 0 0.6rem rgb(242 181 98 / 0.55)) drop-shadow(0 0.25rem 0.35rem rgb(12 6 3 / 0.45));
+}
+
+@media (hover: hover) {
+    .flavour-switcher--strip .flavour-switcher__chip:not([aria-current='true'], [aria-disabled='true']):hover {
+        border-color: transparent;
+        background: transparent;
+        color: var(--on-glass);
+    }
+
+    .flavour-switcher--strip .flavour-switcher__chip:not([aria-current='true'], [aria-disabled='true']):hover .flavour-switcher__thumb {
+        opacity: 1;
+        translate: 0 -0.3rem;
+    }
+}
+
+/* Loader: the live region always exists; the panel appears inside it. */
+
+.loader {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-chrome);
+    display: grid;
+    place-items: center;
+    padding: var(--ui-inset-top) var(--ui-inset-right) var(--ui-inset-bottom) var(--ui-inset-left);
+    pointer-events: none;
+}
+
+.loader__panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    min-inline-size: 12rem;
+    max-inline-size: 100%;
+    padding: 1.25rem 1.5rem 1.125rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 1rem;
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    color: var(--on-glass);
+    text-align: center;
+}
+
+.loader__ring {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    overflow: visible;
+}
+
+.loader__track,
+.loader__arc {
+    fill: none;
+    stroke-width: 2;
+}
+
+.loader__track {
+    stroke: rgb(246 235 218 / 0.2);
+}
+
+.loader__arc {
+    stroke: var(--amber);
+    stroke-linecap: round;
+}
+
+.loader__label {
+    margin: 0;
+    font-family: var(--font-type);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+}
+
+.loader__percent {
+    margin: -0.25rem 0 0;
+    color: var(--on-glass-soft);
+    font: 500 0.75rem / 1.2 var(--font-body);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+}
+
+/* Find us: a glass button, and a small parchment panel in a native dialog. */
+
+.find-us {
+    position: fixed;
+    bottom: calc(var(--ui-inset-bottom) + var(--ui-bottom-clearance));
+    left: var(--ui-inset-left);
+    z-index: var(--z-chrome);
+}
+
+/* No padding on the dialog itself, so a press that targets it landed on the backdrop. */
+.find-us-panel {
+    box-sizing: border-box;
+    inline-size: min(22rem, 100vw - var(--ui-inset-left) - var(--ui-inset-right));
+    max-inline-size: none;
+    max-block-size: none;
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 3px;
+    background-color: var(--parchment);
+    background-image: var(--paper-light), var(--paper-burn), var(--grain);
+    box-shadow: var(--paper-shadow);
+    color: var(--ink);
+}
+
+.find-us-panel::backdrop {
+    background: rgb(28 17 11 / 0.55);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+.find-us-panel__sheet {
+    box-sizing: border-box;
+    max-block-size: calc(100dvh - var(--ui-inset-top) - var(--ui-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.find-us-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 0.875rem;
+}
+
+.find-us-panel__title {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.find-us-panel__close {
+    box-sizing: border-box;
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
+    margin: 0;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid rgb(58 35 24 / 0.32);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink);
+    font: 700 0.75rem / 1.2 var(--font-type);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.find-us-panel__details {
+    margin: 0;
+}
+
+.find-us-panel__details::before,
+.find-us-panel__note::before {
+    content: '';
+    display: block;
+    block-size: 5px;
+    background: var(--typed-rule);
+}
+
+.find-us-panel__row {
+    padding-block: 0.625rem;
+}
+
+.find-us-panel__row + .find-us-panel__row {
+    border-block-start: 1px dotted var(--rule-ink);
+}
+
+.find-us-panel__row dt {
+    margin: 0 0 0.125rem;
+    color: var(--ink-soft);
+    font: 700 0.6875rem / 1.3 var(--font-type);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+}
+
+.find-us-panel__row dd {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    margin: 0;
+    font-family: var(--font-type);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+}
+
+.find-us-panel__text {
+    white-space: pre-line;
+}
+
+.find-us-panel__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    border-radius: 2px;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: rgb(58 35 24 / 0.45);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.find-us-panel__link:focus-visible,
+.find-us-panel__close:focus-visible {
+    outline: 2px solid var(--focus-on-paper);
+    outline-offset: 3px;
+}
+
+@media (hover: hover) {
+    .find-us-panel__link:hover {
+        text-decoration-color: currentColor;
+    }
+
+    .find-us-panel__close:hover {
+        border-color: rgb(58 35 24 / 0.6);
+        background: rgb(58 35 24 / 0.07);
+    }
+}
+
+.find-us-panel__pending {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.625rem;
+}
+
+.find-us-panel__pending-text {
+    color: var(--ink-soft);
+}
+
+.find-us-panel__note {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-type);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    text-align: center;
+    text-wrap: pretty;
+}
+
+.find-us-panel__note::before {
+    margin-block-end: 0.875rem;
+}
+
+/* Motion, only for visitors who have not asked for less of it. */
+
+@media (prefers-reduced-motion: no-preference) {
+    .ui-glass,
+    .back-to-flavours__walk-in,
+    .flavour-switcher__chip,
+    .find-us-panel__close {
+        transition:
+            background-color var(--feedback) ease,
+            border-color var(--feedback) ease,
+            color var(--feedback) ease,
+            opacity var(--feedback) ease,
+            transform var(--feedback) var(--ease-out);
+    }
+
+    .ui-glass:active,
+    .back-to-flavours__walk-in:active,
+    .flavour-switcher__chip:not([aria-current='true'], [aria-disabled='true']):active {
+        transform: scale(0.97);
+    }
+
+    .door-cue__glow {
+        transition: opacity 1.2s var(--ease-out);
+    }
+
+    /* The scones in the strip float, each on its own beat, the shadow under each tightening as it rises. */
+    .flavour-switcher__thumb {
+        animation: float-thumb 4.2s ease-in-out infinite;
+        animation-delay: var(--float-delay, 0s);
+        transition:
+            opacity var(--feedback) ease,
+            scale var(--feedback) var(--ease-out),
+            translate var(--feedback) var(--ease-out);
+    }
+
+    .flavour-switcher__float::after {
+        animation: float-shadow 4.2s ease-in-out infinite;
+        animation-delay: var(--float-delay, 0s);
+    }
+
+    .beacon {
+        transition: opacity 0.4s ease;
+    }
+
+    .beacon__ring {
+        animation: beacon-ring calc(2 * var(--beacon-pulse, 2.1s)) linear infinite;
+    }
+
+    .beacon__ring + .beacon__ring {
+        animation-delay: calc(-1 * var(--beacon-pulse, 2.1s));
+    }
+
+    .door-cue__label {
+        translate: -50% calc(-50% + 0.375rem);
+        transition:
+            opacity 0.5s var(--ease-out),
+            translate 0.5s var(--ease-out);
+    }
+
+    .door-cue--glowing .door-cue__label,
+    .door-cue:focus-visible .door-cue__label {
+        translate: -50% -50%;
+    }
+
+    /* The label follows the glow in, rather than arriving with it. */
+    .door-cue--glowing .door-cue__label {
+        transition-delay: 0.4s;
+    }
+
+    /* Arrives after the door's label, and leaves at once when the walk starts. */
+    .scroll-cue--visible {
+        transition: opacity 0.6s var(--ease-out) 0.9s;
+    }
+
+    .scroll-cue--visible .scroll-cue__icon {
+        animation: scroll-cue-nudge 1.6s ease-in-out infinite;
+    }
+
+    .loader__panel {
+        animation: ui-fade-in 0.32s var(--ease-out) 0.15s both;
+    }
+
+    .loader__panel--indeterminate .loader__ring {
+        animation: loader-spin 1.1s linear infinite;
+    }
+
+    .loader__arc {
+        transition: stroke-dashoffset 0.24s linear;
+    }
+
+    .find-us-panel[open] {
+        animation: find-us-rise 0.28s var(--ease-out);
+    }
+
+    .find-us-panel[open]::backdrop {
+        animation: ui-fade-in 0.28s ease-out;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .door-cue:hover .door-cue__label {
+        translate: -50% -50%;
+        transition-delay: 0s;
+    }
+}
+
+/* Reduced motion: the indeterminate ring stands still, so it shows as a whole, steady ring. */
+@media (prefers-reduced-motion: reduce) {
+    .loader__panel--indeterminate .loader__arc {
+        opacity: 0;
+    }
+
+    .loader__panel--indeterminate .loader__track {
+        stroke: rgb(242 181 98 / 0.6);
+    }
+}
+
+/*
+ * Sizes and timing measured from the reference: each ring grows from the dot to
+ * about twice its size as it fades. Opacities are about a third higher than the
+ * reference's, which sits on black; these sit on photographs.
+ */
+@keyframes beacon-ring {
+    0% {
+        opacity: 0.95;
+        scale: 1;
+    }
+
+    14% {
+        opacity: 0.65;
+        scale: 1.3;
+    }
+
+    29% {
+        opacity: 0.45;
+        scale: 1.6;
+    }
+
+    50% {
+        opacity: 0.3;
+        scale: 1.95;
+    }
+
+    64%,
+    100% {
+        opacity: 0;
+        scale: 2.15;
+    }
+}
+
+@keyframes loader-spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+@keyframes ui-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes find-us-rise {
+    from {
+        opacity: 0;
+        translate: 0 0.75rem;
+    }
+}
+
+@keyframes scroll-cue-nudge {
+    0%,
+    100% {
+        translate: 0 -0.125rem;
+    }
+
+    50% {
+        translate: 0 0.125rem;
+    }
+}
+
+/* Windows high contrast: the door gets an outline, and the current flavour a system highlight. */
+
+@media (forced-colors: active) {
+    .door-cue {
+        border: 2px solid ButtonText;
+    }
+
+    .door-cue__glow {
+        display: none;
+    }
+
+    .flavour-switcher__chip[aria-current='true'] {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+    }
+
+    .flavour-switcher__chip[aria-disabled='true'] {
+        border-color: GrayText;
+        color: GrayText;
+        opacity: 1;
+    }
+}
+
+@keyframes float-thumb {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-0.28rem);
+    }
+}
+
+@keyframes float-shadow {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+
+    50% {
+        opacity: 0.55;
+        transform: scaleX(0.78);
+    }
+}

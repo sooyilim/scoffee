@@ -1,0 +1,126 @@
+/*
+ * The 3D scone: a transparent canvas over the scrim, a little larger than its
+ * frame above and below, so the split layers and a turn never clip, and wider
+ * still to each side, for the ingredients floating round it and their names
+ * (it stays clear of the details down to a 1024 px wide screen). Swiping up and down still
+ * scrolls the product on a phone; swiping across turns it.
+ */
+
+.scone-viewer {
+    position: absolute;
+    inset: -12% -22%;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.scone-viewer--dragging {
+    cursor: grabbing;
+}
+
+.scone-viewer:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: -0.5rem;
+    border-radius: var(--radius-small);
+}
+
+/* Blank until the scone is drawn, so the reveal never grows an empty frame with a flash in it. */
+.scone-viewer__canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+}
+
+.scone-viewer--ready .scone-viewer__canvas {
+    opacity: 1;
+}
+
+/* Each floating ingredient's name, beside it on the side away from the scone, on a short leader. SconeViewer places them and fades them in as the ingredients settle. */
+.scone-viewer__labels {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scone-viewer__leaders {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+}
+
+.scone-viewer__leader {
+    stroke: rgb(246 235 218 / 0.5);
+    stroke-width: 1;
+}
+
+.scone-viewer__anchor {
+    fill: var(--amber);
+}
+
+.scone-viewer__name {
+    position: absolute;
+    display: block;
+    translate: 0.375rem -50%;
+    color: var(--on-glass-soft);
+    font: 400 0.8125rem / 1 var(--font-type);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    text-shadow: 0 1px 0.5rem rgb(20 10 5 / 0.8);
+}
+
+.scone-viewer__name::first-letter {
+    text-transform: uppercase;
+}
+
+.scone-viewer__name[data-side='left'] {
+    translate: calc(-100% - 0.375rem) -50%;
+}
+
+.scone-viewer__name--pointed {
+    color: var(--amber);
+}
+
+/* Narrow screens leave no room beside the ingredients: the list names them instead. */
+@media (max-width: 767px), (orientation: portrait) {
+    .scone-viewer__labels {
+        display: none;
+    }
+}
+
+/* How to turn the scone, shown under it once it has split, until the visitor first turns it. */
+.scone-viewer__hint {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    white-space: nowrap;
+    translate: -50% 0;
+    cursor: default;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scone-viewer__hint--visible {
+    opacity: 1;
+}
+
+/* Portrait and narrow screens: the card sits close under the scone, so the hint rises onto the frame's bottom edge, and wraps rather than run off the screen. */
+@media (max-width: 767px), (orientation: portrait) {
+    .scone-viewer__hint {
+        bottom: 12%;
+        inline-size: max-content;
+        max-inline-size: calc(100vw - 2rem);
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .scone-viewer__hint {
+        transition: opacity 0.4s ease;
+    }
+}

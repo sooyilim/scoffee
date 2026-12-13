@@ -1,0 +1,3049 @@
+/*
+ * The scrolling home page: header, hero, the family's story as a book on a
+ * dark ground, the kitchen sliding up over it, the oven, the flavours with
+ * the order's receipt beside them, the way into the walkthrough, and the footer. Without JavaScript
+ * or with reduced motion the kitchen and the oven are still pictures; with it,
+ * src/kitchenStory.ts scrubs their films as the page scrolls.
+ *
+ * Kept deliberately plain: a Garamond for reading, a tight bold newspaper
+ * serif (Newsreader) for headlines, Inter in small capitals for labels and
+ * buttons, the sizes below, paper and ink, and a flavour's colour only where
+ * it is chosen.
+ */
+
+@import './tokens.css';
+@import './placeholder.css';
+
+:root {
+    --header-height: 4.5rem;
+    --page-edge: clamp(1.25rem, 4vw, 3.5rem);
+    --section-space: clamp(5rem, 11vw, 9rem);
+    /* How much further in than the page's edge the hero's and the kitchen's words start on a wide screen, towards the middle (owner, 22 Nov). */
+    --content-inset: clamp(0rem, 9vw - 2rem, 9rem);
+
+    /* The only five sizes on the page. */
+    --text-giant: clamp(5rem, 21vw, 20rem);
+    --text-display: clamp(2.75rem, 6vw, 5.5rem);
+    --text-title: clamp(1.5rem, 2.4vw, 2rem);
+    --text-body: 1.1875rem;
+    --text-label: 0.75rem;
+
+    --display-weight: 500;
+
+    /* Headlines, after the owner's reference (22 Nov): upright, bold and set tight. */
+    --font-headline: var(--font-newsreader, Georgia, serif);
+    --headline-weight: 600;
+    --headline-tracking: -0.035em;
+
+    /* The page is the films' own flat ground, so they meet it without a seam. */
+    --paper: #F5EADE;
+    /* The dark glass. */
+    --espresso: #241A14;
+    /* The about book's ground, which the hero fades into: a near-black brown, #1B1511 lifted a little (owner, 22 Nov). */
+    --about-ground: #261D18;
+    --espresso-ink: #F3E6D6;
+    --espresso-ink-soft: rgb(243 230 214 / 0.68);
+    --font-serif: var(--font-eb-garamond, Garamond, Georgia, serif);
+    --font-ui: var(--font-inter, system-ui, sans-serif);
+    --font-display: var(--font-serif);
+    --font-body: var(--font-serif);
+    --radius-sheet: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* No scroll-behavior: smooth here: src/home.ts eases the in-page links instead, and lands them under the header. */
+html {
+    scroll-padding-top: var(--header-height);
+}
+
+/*
+ * The page's paper has a light grain, after the owner's reference
+ * (newmixcoffee.com, 23 Nov): toner-like specks, denser in soft patches, in
+ * the background. The tile (public/images/home/grain.webp, the paper colour
+ * with the specks on it) is drawn at half its size for sharp screens. The
+ * kitchen's films have their paper filmed in, so the kitchen lays the same
+ * specks over its film instead (see .making__stage::before).
+ */
+body.home-page {
+    margin: 0;
+    background: var(--paper) url('/images/home/grain.webp') 0 0 / 640px 640px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+img,
+video {
+    display: block;
+    max-inline-size: 100%;
+}
+
+a {
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+.visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+}
+
+.skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--paper);
+    translate: 0 -200%;
+}
+
+.skip-link:focus {
+    translate: 0 0;
+}
+
+/* The shared pieces: one label style, one heading style, one button. */
+
+.label {
+    margin: 0;
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+/* Section titles, in the headline face. */
+.display {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: var(--text-display);
+    font-weight: var(--headline-weight);
+    line-height: 1.02;
+    letter-spacing: var(--headline-tracking);
+}
+
+.lede {
+    max-inline-size: 32rem;
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--target-min);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+        opacity var(--feedback) ease,
+        translate var(--feedback) var(--ease-out);
+}
+
+.button:hover {
+    opacity: 0.85;
+    translate: 0 -2px;
+}
+
+.button--small {
+    min-block-size: 2.5rem;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.6875rem;
+}
+
+.button--outline {
+    background: transparent;
+    color: var(--ink);
+}
+
+.button--light {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+/*
+ * Header: flat across the top of the hero. Once the page scrolls it gathers
+ * into a pill of frosted glass just wide enough for what it holds
+ * (.is-scrolled), and turns to dark glass over the dark sections
+ * (.is-on-dark). src/home.ts sets both, measures the nav and the button for
+ * the pill's width (--header-nav-w, --header-button-w), and glides a glass
+ * marker to the link for the part of the page in view.
+ */
+
+.site-header {
+    --header-gap: 1.25rem;
+    --header-pad-start: 1.25rem;
+    --header-pad-end: 0.5rem;
+    /* The logo's width in the pill: its height there, at the lockup's 360:320. */
+    --header-logo-w: calc(2.625rem * 1.125);
+
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: var(--header-gap);
+    inline-size: 100%;
+    block-size: var(--header-height);
+    padding: 0 var(--page-edge);
+    border-radius: 0;
+    color: var(--ink);
+    translate: -50% 0;
+    transition:
+        inline-size 600ms var(--ease-out),
+        inset-block-start 600ms var(--ease-out),
+        block-size 600ms var(--ease-out),
+        padding 600ms var(--ease-out),
+        border-radius 600ms var(--ease-out),
+        background-color 400ms ease,
+        box-shadow 400ms ease,
+        color 400ms ease;
+}
+
+.site-header.is-scrolled {
+    inset-block-start: 0.75rem;
+    /* The logo, the nav and the button, the gaps between them, and the padding, and no wider. */
+    inline-size: min(
+        100% - 2 * var(--page-edge),
+        var(--header-pad-start) + var(--header-logo-w) + var(--header-nav-w, 32rem) + var(--header-button-w, 8rem) + 2 * var(--header-gap) + var(--header-pad-end)
+    );
+    block-size: 4rem;
+    padding: 0 var(--header-pad-end) 0 var(--header-pad-start);
+    border-radius: var(--radius-pill);
+    background-color: rgb(250 243 234 / 0.6);
+    box-shadow:
+        0 10px 30px rgb(60 35 20 / 0.1),
+        inset 0 0 0 1px rgb(255 255 255 / 0.55);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.site-header.is-scrolled.is-on-dark {
+    background-color: rgb(36 26 20 / 0.5);
+    box-shadow:
+        0 10px 30px rgb(0 0 0 / 0.25),
+        inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.site-header.is-on-dark {
+    color: var(--espresso-ink);
+}
+
+.site-header__brand {
+    position: relative;
+    flex: none;
+    display: block;
+    /* As wide as the button while the header is flat, so the nav sits in the middle of the page. */
+    min-inline-size: var(--header-button-w, 0px);
+    transition: min-inline-size 600ms var(--ease-out);
+}
+
+.site-header.is-scrolled .site-header__brand {
+    min-inline-size: 0;
+}
+
+/* The logo with its name beneath, in brown, and in cream for the dark glass. */
+.site-header__logo {
+    inline-size: auto;
+    block-size: 2.875rem;
+    transition:
+        opacity 400ms ease,
+        block-size 600ms var(--ease-out);
+}
+
+.site-header.is-scrolled .site-header__logo {
+    block-size: 2.625rem;
+}
+
+.site-header__logo--light {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+}
+
+.site-header.is-on-dark .site-header__logo {
+    opacity: 0;
+}
+
+.site-header.is-on-dark .site-header__logo--light {
+    opacity: 1;
+}
+
+.site-header__nav {
+    position: relative;
+    flex: none;
+    display: flex;
+    gap: clamp(0.25rem, 1vw, 1rem);
+    margin-inline: auto;
+    font-family: var(--font-ui);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.site-header__nav a {
+    position: relative;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    white-space: nowrap;
+    opacity: 0.72;
+    transition: opacity 400ms ease;
+}
+
+.site-header__nav a:hover,
+.site-header__nav a[aria-current="true"] {
+    opacity: 1;
+}
+
+/*
+ * The glass marker under the current link. Its leading edge moves first and
+ * its trailing edge follows, so it stretches towards the new link and then
+ * settles round it. .is-placing puts it in place without a glide.
+ */
+.site-header__marker {
+    --lead: 380ms;
+    --trail: 680ms;
+    --start-time: var(--trail);
+    --end-time: var(--lead);
+
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--marker-start, 0) var(--marker-end, 100%);
+    border-radius: var(--radius-pill);
+    background-color: rgb(255 255 255 / 0.5);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.9),
+        inset 0 0 0 1px rgb(255 255 255 / 0.6),
+        0 4px 14px rgb(60 35 20 / 0.1);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        inset-inline-start var(--start-time) var(--ease-camera),
+        inset-inline-end var(--end-time) var(--ease-camera),
+        opacity 300ms ease,
+        background-color 400ms ease,
+        box-shadow 400ms ease;
+}
+
+.site-header__marker.is-going-back {
+    --start-time: var(--lead);
+    --end-time: var(--trail);
+}
+
+.site-header__marker.is-placing {
+    --start-time: 0ms;
+    --end-time: 0ms;
+}
+
+.site-header__marker.is-shown {
+    opacity: 1;
+}
+
+.site-header.is-on-dark .site-header__marker {
+    background-color: rgb(255 255 255 / 0.12);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.22),
+        inset 0 0 0 1px rgb(255 255 255 / 0.14),
+        0 4px 14px rgb(0 0 0 / 0.18);
+}
+
+.site-header .button--small {
+    flex: none;
+    transition:
+        opacity var(--feedback) ease,
+        translate var(--feedback) var(--ease-out),
+        background-color 400ms ease,
+        border-color 400ms ease,
+        color 400ms ease;
+}
+
+.site-header.is-on-dark .button--small {
+    border-color: var(--espresso-ink);
+    background: var(--espresso-ink);
+    color: var(--espresso);
+}
+
+@media (max-width: 720px) {
+    .site-header__nav {
+        display: none;
+    }
+
+    .site-header .button--small {
+        margin-inline-start: auto;
+    }
+
+    .site-header.is-scrolled {
+        inline-size: min(
+            100% - 2 * var(--page-edge),
+            var(--header-pad-start) + var(--header-logo-w) + var(--header-button-w, 8rem) + var(--header-gap) + var(--header-pad-end)
+        );
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-header__marker {
+        --lead: 0ms;
+        --trail: 0ms;
+    }
+}
+
+/*
+ * Hero: the owner's studio photo of the eight scones fills the section, with
+ * the words in the empty backdrop to their left. The photo's backdrop was
+ * carried out past its edges (public/images/home/hero-scones-*.webp), so it
+ * lies at the hero's full width and the scones keep one height on any wide
+ * screen. Upright screens get a tall cut with the scones below the words. At
+ * its foot the page darkens into the about book's ground.
+ */
+
+.hero {
+    /* A long fade, so the cream turns to brown with no line where it starts or ends. */
+    --fade: clamp(12rem, 38vh, 24rem);
+    /* Where the middle of the scones sits, from the top of the screen. */
+    --scones-y: 54svh;
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-block-size: calc(100svh + var(--fade) * 0.5);
+    padding: calc(var(--header-height) + 2rem) var(--page-edge) calc(var(--fade) + 2rem);
+    overflow: clip;
+    /* The photo's own backdrop, for the moment before it arrives. */
+    background: linear-gradient(to bottom, #ece4e0, #cbc1ba);
+}
+
+/*
+ * The brown comes in along a smootherstep curve (6t^5 - 15t^4 + 10t^3), which
+ * starts and ends flat, so neither the top of the fade nor its meeting with
+ * the about book shows as a line.
+ */
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    block-size: var(--fade);
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        color-mix(in srgb, var(--about-ground) 1.6%, transparent) 12.5%,
+        color-mix(in srgb, var(--about-ground) 10.4%, transparent) 25%,
+        color-mix(in srgb, var(--about-ground) 27.5%, transparent) 37.5%,
+        color-mix(in srgb, var(--about-ground) 50%, transparent) 50%,
+        color-mix(in srgb, var(--about-ground) 72.5%, transparent) 62.5%,
+        color-mix(in srgb, var(--about-ground) 89.6%, transparent) 75%,
+        color-mix(in srgb, var(--about-ground) 98.4%, transparent) 87.5%,
+        var(--about-ground)
+    );
+    pointer-events: none;
+}
+
+.hero__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+}
+
+/*
+ * As wide as the hero, its scones' middle (54.925% of the picture's width
+ * down from its top) held at --scones-y. Margins in % count the width.
+ */
+.hero__photo img {
+    position: absolute;
+    inset-block-start: var(--scones-y);
+    inset-inline: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: auto;
+    margin-block-start: -54.925%;
+    transform-origin: 69.6% 48.2%;
+}
+
+.hero__text {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    margin-inline-start: var(--content-inset);
+    /* The scones start just short of half way across. */
+    max-inline-size: calc(44vw - var(--page-edge) - var(--content-inset));
+}
+
+.hero__title {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: clamp(2.5rem, 4.6vw, 5.5rem);
+    font-weight: var(--headline-weight);
+    line-height: 1;
+    letter-spacing: var(--headline-tracking);
+}
+
+.hero__line {
+    display: block;
+}
+
+.hero__text > .lede {
+    max-inline-size: 28rem;
+}
+
+.hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+}
+
+.hero__scroll {
+    position: absolute;
+    inset-block-end: calc(var(--fade) * 0.5 + 1.5rem);
+    inset-inline-start: var(--page-edge);
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    text-decoration: none;
+}
+
+.hero__scroll-line {
+    inline-size: 1px;
+    block-size: 2.25rem;
+    background: var(--ink-soft);
+    transform-origin: top;
+}
+
+/*
+ * Upright screens: the words at the top, the scones' feet just above the fade
+ * (the tall cut has 60.362% of its width below them), and room kept for the
+ * scones (36.014% of the width) so the words never run into them.
+ */
+@media (max-aspect-ratio: 1/1) {
+    .hero {
+        align-content: start;
+        padding-block-end: calc(var(--fade) + 3rem + 36.014%);
+    }
+
+    .hero__text {
+        max-inline-size: 36rem;
+        margin-inline-start: 0;
+    }
+
+    .hero__title {
+        font-size: clamp(2.25rem, 10vw, 4rem);
+    }
+
+    .hero__photo img {
+        inset-block: auto calc(var(--fade) + 1rem);
+        margin-block: 0 -60.362%;
+        transform-origin: 50% 72%;
+    }
+
+    .hero__scroll {
+        display: none;
+    }
+}
+
+/*
+ * The menu: a plain grid, like a printed drinks menu. Each picture is a scone
+ * poking out of a paper bag on its flavour's colour, lit from the upper left;
+ * under the pointer (or with the card focused) the scone rises out of the bag.
+ * The picture is a square size container, so the bag, the scone and the bag's
+ * print are all sized in cqi and scale together.
+ */
+
+.menu {
+    /* How wide the menu runs on a big screen, its header with it (owner, 23 Nov: a little smaller). */
+    --menu-width: 70rem;
+
+    padding: var(--section-space) var(--page-edge);
+}
+
+.menu__head {
+    display: grid;
+    gap: 1.25rem;
+    max-inline-size: var(--menu-width);
+    margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+}
+
+/* On one line, small enough on a phone to stay there, over a rule as wide as the menu. Smaller than the other section titles (owner, 23 Nov). */
+.menu__title {
+    padding-block-end: clamp(0.875rem, 1.6vw, 1.25rem);
+    border-block-end: 1px solid var(--ink);
+    font-size: min(clamp(2.25rem, 4.4vw, 4rem), 10.5vw);
+}
+
+.menu__head > p {
+    max-inline-size: 40rem;
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+/* The cards and the order's receipt: side by side where there is room, the receipt under the cards otherwise. */
+.menu__body {
+    --menu-row-gap: clamp(2.5rem, 4vw, 3.5rem);
+
+    display: grid;
+    gap: var(--menu-row-gap) clamp(2rem, 4vw, 3.5rem);
+    max-inline-size: var(--menu-width);
+    margin: 0 auto;
+}
+
+@media (min-width: 64rem) {
+    .menu__body {
+        grid-template-columns: minmax(0, 1fr) 22rem;
+        align-items: start;
+    }
+}
+
+/* The rows of cards are spaced by the order rows' margins (the grid's own rows belong to the cards, see .flavour-card); the last row's is taken back. */
+.menu__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2.5vw, 2rem);
+    margin: 0 0 calc(-1 * var(--menu-row-gap));
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 64rem) {
+    .menu__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/*
+ * A card takes four of the grid's rows, picture, name, description and its
+ * order row, so the rules under the names line up along a row even when a
+ * long name takes two lines, and so do the order rows.
+ */
+.flavour-card {
+    /* Where the front of the bag starts, down from the top of the bag photo (public/images/home/menu/bag.webp). */
+    --bag-front: 5.7%;
+
+    position: relative;
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+}
+
+/*
+ * The picture's ground: one quiet colour for every flavour, so the scones and
+ * the bags are the only things that change along the menu. Oat, a warm beige
+ * the white bag stands out on, lit from the upper left and shaded to the lower
+ * right (owner's pick, 22 Nov).
+ */
+.flavour-card__art {
+    --tile: #D9CEC0;
+    --tile-light: 16%;
+    --tile-shade: 9%;
+    --bag-shadow: rgb(60 40 25 / 0.2);
+
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+    margin-block-end: 1.125rem;
+    background:
+        radial-gradient(120% 95% at 28% 18%, color-mix(in oklab, var(--tile), white var(--tile-light)), transparent 70%),
+        radial-gradient(90% 90% at 80% 95%, color-mix(in oklab, var(--tile), black var(--tile-shade)), transparent 75%),
+        var(--tile);
+}
+
+/* The bag stands a little below the middle; its shadow falls to the lower right, away from the light. */
+.flavour-card__bag {
+    position: absolute;
+    inset: auto 28cqi 8cqi;
+    aspect-ratio: 480 / 652;
+    filter: drop-shadow(2.4cqi 2.8cqi 1.8cqi var(--bag-shadow, rgb(20 10 4 / 0.32)));
+}
+
+.flavour-card__bag-back,
+.flavour-card__bag-front {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+/* The scone sits in the bag with the top half out. */
+.flavour-card__scone {
+    position: absolute;
+    inset-block-start: -18.5cqi;
+    inset-inline-start: 3cqi;
+    inline-size: 38cqi;
+    max-inline-size: none;
+    block-size: auto;
+    filter: drop-shadow(0 0.4cqi 0.6cqi rgb(20 10 4 / 0.25));
+    transition: translate 650ms var(--ease-out);
+}
+
+.flavour-card:hover .flavour-card__scone,
+.flavour-card:focus-within .flavour-card__scone {
+    translate: 0 -6cqi;
+}
+
+/* The front of the bag again, over the scone. The paper lets the scone's foot show through, only just. */
+.flavour-card__bag-front {
+    clip-path: inset(var(--bag-front) 0 0);
+    opacity: 0.97;
+}
+
+/*
+ * The bag's print, after the owner's mock (22 Nov): the logo a little below
+ * the middle, a short rule, and the flavour's name in italic, in the
+ * flavour's bag ink (bagInk in src/data/flavours.json, the owner's colours),
+ * multiplied into the paper so its creases show through. It is its own size
+ * container: the print is sized in its cqi (shares of the bag's width), and
+ * its padding in shares of the bag's width too.
+ */
+.flavour-card__print {
+    container-type: inline-size;
+    position: absolute;
+    inset: var(--bag-front) 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 42% 8% 0;
+    color: var(--bag-ink);
+    mix-blend-mode: multiply;
+}
+
+/* The logo: its own shape, cut out of a block of the ink. */
+.flavour-card__bag-logo {
+    inline-size: 32cqi;
+    aspect-ratio: 360 / 320;
+    background: currentColor;
+    mask: url('/images/logo-lockup.png') center / contain no-repeat;
+}
+
+.flavour-card__bag-rule {
+    inline-size: 11cqi;
+    block-size: max(1px, 0.4cqi);
+    margin-block-start: 9cqi;
+    background: currentColor;
+    opacity: 0.75;
+}
+
+.flavour-card__bag-name {
+    margin-block-start: 6cqi;
+    font-family: var(--font-display);
+    font-size: 9.5cqi;
+    font-style: italic;
+    line-height: 1.1;
+    text-align: center;
+    text-wrap: balance;
+}
+
+/* The name and price sit on the rule that divides them from the description (owner, 22 Nov). */
+.flavour-card__head {
+    display: flex;
+    align-items: flex-end;
+    /* The price on the name's last line, where this is understood; at the foot of the name otherwise. */
+    align-items: last baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-end: 0.625rem;
+    border-block-end: 1px solid rgb(58 35 24 / 0.3);
+}
+
+/* After the owner's reference (22 Nov): the name in the headline face, the price and the description in plain sans. */
+.flavour-card__name {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+    font-weight: var(--headline-weight);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+
+.flavour-card__price {
+    flex: none;
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+}
+
+.flavour-card__price.is-placeholder {
+    opacity: 0.35;
+}
+
+.flavour-card__description {
+    margin: 0.75rem 0 0;
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+/* Adding the flavour to the order, under a rule like the name's. */
+.flavour-card__order {
+    margin: 0.875rem 0 var(--menu-row-gap);
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+}
+
+.flavour-card__order [hidden] {
+    display: none;
+}
+
+.flavour-card__add,
+.flavour-card__stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    inline-size: 100%;
+    padding-block-start: 0.625rem;
+    border-block-start: 1px solid rgb(58 35 24 / 0.3);
+}
+
+.flavour-card__add {
+    justify-content: space-between;
+    padding-inline: 0;
+    padding-block-end: 0;
+    border-inline: 0;
+    border-block-end: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.flavour-card__plus,
+.flavour-card__step {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.3125rem;
+    background: rgb(58 35 24 / 0.08);
+    color: var(--ink);
+    font: 500 1rem/1 var(--font-ui);
+    transition: background-color 200ms ease;
+}
+
+.flavour-card__step {
+    cursor: pointer;
+}
+
+.flavour-card__add:hover .flavour-card__plus,
+.flavour-card__step:hover {
+    background: rgb(58 35 24 / 0.18);
+}
+
+.flavour-card__in-order {
+    margin-inline-end: auto;
+    color: var(--ink-soft);
+}
+
+.flavour-card__count {
+    min-inline-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* A phone's cards are narrow: the stepper alone, spread across the card. */
+@media (max-width: 40rem) {
+    .flavour-card__in-order {
+        display: none;
+    }
+
+    .flavour-card__stepper {
+        justify-content: space-between;
+    }
+}
+
+/*
+ * The order, as a receipt printing out of a small printer (owner's reference,
+ * 23 Nov). The paper comes out of the printer's slot with its foot torn in a
+ * zigzag, and jolts out a line at a time as flavours are added
+ * (src/receipt.ts sets .is-printing, and .is-new on the lines it prints).
+ */
+.receipt {
+    --receipt-paper: #FCF9F3;
+    --receipt-ink: #2B1E16;
+    --receipt-soft: rgb(43 30 22 / 0.62);
+    --receipt-rule: 1px dashed rgb(43 30 22 / 0.35);
+    --tear: 0.5rem;
+
+    position: relative;
+    justify-self: center;
+    inline-size: min(100%, 25rem);
+    color: var(--receipt-ink);
+    font-family: var(--font-courier-prime, 'Courier New', monospace);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+/* Beside the cards, it stays in view while they scroll past. */
+@media (min-width: 64rem) {
+    .receipt {
+        position: sticky;
+        top: calc(var(--header-height) + 1.5rem);
+        inline-size: 100%;
+    }
+}
+
+.receipt [hidden] {
+    display: none;
+}
+
+.receipt__printer {
+    position: relative;
+    z-index: 1;
+    block-size: 4.25rem;
+    border-radius: 1.125rem;
+    background: linear-gradient(#E7E2D9, #CFC8BC);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.7),
+        inset 0 -2px 0 rgb(0 0 0 / 0.06),
+        0 14px 24px -14px rgb(40 25 15 / 0.55);
+}
+
+.receipt__status {
+    position: absolute;
+    inset: 0.75rem auto auto 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--receipt-soft);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.receipt__light {
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    border-radius: 50%;
+    background: #E8833A;
+    box-shadow: 0 0 0.4rem rgb(232 131 58 / 0.8);
+}
+
+.receipt__clear {
+    position: absolute;
+    inset: 0.5rem 0.625rem auto auto;
+    display: grid;
+    place-items: center;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.55);
+    color: var(--receipt-soft);
+    cursor: pointer;
+    transition: background-color 200ms ease;
+}
+
+.receipt__clear:hover {
+    background: rgb(255 255 255 / 0.9);
+}
+
+.receipt__clear svg {
+    inline-size: 0.95rem;
+    block-size: 0.95rem;
+}
+
+.receipt__slot {
+    position: absolute;
+    inset: auto 0.875rem 0.875rem;
+    block-size: 0.375rem;
+    border-radius: 999px;
+    background: #2A2320;
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+/* The paper starts inside the slot, under the printer. */
+.receipt__feed {
+    margin-block-start: -1.25rem;
+    padding-inline: 1.125rem;
+    filter: drop-shadow(0 10px 14px rgb(40 25 15 / 0.16));
+}
+
+.receipt__paper {
+    display: grid;
+    gap: 0.875rem;
+    padding: 2.25rem 1.25rem calc(1.5rem + var(--tear));
+    background: var(--receipt-paper);
+    /* The torn foot: a row of teeth cut out of the bottom edge. */
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tear)) 100%;
+}
+
+.receipt__shop {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.receipt__tagline {
+    margin: -0.5rem 0 0;
+    color: var(--receipt-soft);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.receipt__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.receipt__meta {
+    padding-block: 0.5rem;
+    border-block: var(--receipt-rule);
+    color: var(--receipt-soft);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+}
+
+.receipt__lines {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.receipt__line {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr auto;
+    gap: 0.5rem;
+    text-transform: uppercase;
+}
+
+.receipt__qty {
+    color: var(--receipt-soft);
+}
+
+.receipt__amount {
+    font-variant-numeric: tabular-nums;
+}
+
+.receipt__empty {
+    margin: 0;
+    color: var(--receipt-soft);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.receipt__total {
+    padding-block-start: 0.75rem;
+    border-block-start: var(--receipt-rule);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.receipt__hint {
+    margin: 0;
+    color: #A4502A;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.receipt__send {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1.5px solid var(--receipt-ink);
+    border-radius: 0.375rem;
+    color: var(--receipt-ink);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+        background-color 200ms ease,
+        color 200ms ease;
+}
+
+.receipt__send:hover {
+    background: var(--receipt-ink);
+    color: var(--receipt-paper);
+}
+
+.receipt__send[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.receipt__send[aria-disabled="true"]:hover {
+    background: none;
+    color: var(--receipt-ink);
+}
+
+.receipt__stamp {
+    margin: -0.25rem 0 0;
+    text-align: center;
+}
+
+.receipt__note {
+    margin: 0;
+    color: var(--receipt-soft);
+    font-size: 0.6875rem;
+    text-align: center;
+}
+
+.receipt__barcode {
+    block-size: 2.5rem;
+    margin-block-start: 0.25rem;
+    background: repeating-linear-gradient(
+        90deg,
+        currentColor 0 2px,
+        transparent 2px 4px,
+        currentColor 4px 5px,
+        transparent 5px 8px,
+        currentColor 8px 11px,
+        transparent 11px 12px,
+        currentColor 12px 13px,
+        transparent 13px 16px,
+        currentColor 16px 17px,
+        transparent 17px 19px
+    );
+}
+
+.receipt__thanks {
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+/* Where to find the shop, printed at the foot like a receipt's contact lines. */
+.receipt__follow {
+    display: grid;
+    gap: 0.375rem;
+    padding-block-start: 0.875rem;
+    border-block-start: var(--receipt-rule);
+}
+
+.receipt__follow-title {
+    margin: 0 0 0.125rem;
+    color: var(--receipt-soft);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.receipt__social {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--receipt-ink);
+    font-size: 0.75rem;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.receipt__handle {
+    text-transform: none;
+    text-decoration: underline;
+    text-decoration-color: rgb(43 30 22 / 0.3);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 200ms ease;
+}
+
+.receipt__social:hover .receipt__handle {
+    text-decoration-color: currentColor;
+}
+
+.receipt.is-printing .receipt__light {
+    animation: receipt-blink 180ms steps(2, jump-none) infinite;
+}
+
+.receipt.is-printing .receipt__paper {
+    animation: receipt-feed 460ms steps(5) both;
+}
+
+.receipt__line.is-new {
+    animation: receipt-print 460ms steps(4) both;
+}
+
+.receipt__hint.is-nudged {
+    animation: receipt-nudge 400ms ease;
+}
+
+@keyframes receipt-blink {
+    50% {
+        opacity: 0.25;
+    }
+}
+
+@keyframes receipt-feed {
+    from {
+        translate: 0 -1.5rem;
+    }
+}
+
+@keyframes receipt-print {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+}
+
+@keyframes receipt-nudge {
+    20%,
+    60% {
+        translate: -4px 0;
+    }
+
+    40%,
+    80% {
+        translate: 4px 0;
+    }
+}
+
+/* On a phone the receipt is under the cards: once something is in the order, a pill keeps it a tap away. */
+.order-pill {
+    position: fixed;
+    inset: auto auto calc(1rem + env(safe-area-inset-bottom)) 50%;
+    z-index: 45;
+    padding: 0.8rem 1.25rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 0.8125rem/1 var(--font-ui);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 10px 24px -8px rgb(20 12 8 / 0.5);
+    translate: -50% 0;
+}
+
+.order-pill[hidden] {
+    display: none;
+}
+
+@media (min-width: 64rem) {
+    .order-pill {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .receipt.is-printing .receipt__light,
+    .receipt.is-printing .receipt__paper,
+    .receipt__line.is-new,
+    .receipt__hint.is-nudged {
+        animation: none;
+    }
+
+    .flavour-card__scone {
+        transition: none;
+    }
+}
+
+/*
+ * About: the family's story as an open book, like a travel journal. Without
+ * JavaScript the pages line up as cards. src/aboutBook.ts adds .is-book and
+ * puts the pages on leaves that turn about the spine. It opens on the first
+ * two pages, with the pages read and still to come fanned out either side. A page is its own size container:
+ * what is inside it is sized in cqi (and its padding in %), so it scales as a
+ * whole, like a printed page.
+ */
+
+.about {
+    --leaf: #F6F0E4;
+    --leaf-edge: #E4D6BE;
+    --rule: rgb(58 35 24 / 0.075);
+    /* The journal's small labels: terracotta dark enough to read at label size on the paper. */
+    --journal-accent: #A4502A;
+    --font-hand: var(--font-nanum-pen-script, 'Bradley Hand', cursive);
+    --page-radius: 14px;
+    /* Room for the fans either side, and the book and its controls on one screen under the header. */
+    --page-w: min(38vw, 30rem, (100svh - var(--header-height) - 11rem) * 0.75);
+    --page-h: calc(var(--page-w) * 4 / 3);
+
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 1.5rem;
+    min-block-size: 100svh;
+    padding: calc(var(--header-height) + 1rem) var(--page-edge) 2.5rem;
+    background: var(--about-ground);
+    color: var(--espresso-ink);
+    /* The fans, and on a phone the turned pages, reach past the book's own box. */
+    overflow: clip;
+}
+
+/*
+ * Once it is a book, the section holds still for this much more scrolling
+ * before the kitchen comes up over it. The hold is extra room at its foot,
+ * out of sight below the screen, so the book stays centred in the first.
+ */
+.about.is-book {
+    --about-hold: 80svh;
+
+    min-block-size: calc(100svh + var(--about-hold));
+    padding-block-end: calc(2.5rem + var(--about-hold));
+}
+
+/* Each section from here on rises over the one before it. */
+.home-stack {
+    position: relative;
+}
+
+.book {
+    inline-size: 100%;
+    max-inline-size: 80rem;
+}
+
+.book__pages {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.5rem;
+}
+
+/* A journal page: ruled paper, a taped-in snapshot, and a handwritten title and note. */
+.book-page {
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 8% 8% 7%;
+    border-radius: var(--page-radius);
+    background:
+        linear-gradient(to bottom, transparent calc(100% - 1px), var(--rule) calc(100% - 1px)) 0 3% / 100% 5.5%,
+        var(--grain),
+        var(--leaf);
+    color: var(--ink);
+    box-shadow: 0 30px 40px -32px rgb(58 35 24 / 0.5);
+}
+
+.book-page > * {
+    margin-block: 0;
+}
+
+.book-page > * + * {
+    margin-block-start: 2cqi;
+}
+
+.book-page__snapshot {
+    position: relative;
+    flex-shrink: 0;
+    inline-size: var(--snapshot-w, 86%);
+    margin-inline: auto;
+    padding: 2.6cqi;
+    background: #FFFDF8;
+    box-shadow:
+        0 1px 2px rgb(58 35 24 / 0.16),
+        0 10px 18px -10px rgb(58 35 24 / 0.4);
+    rotate: var(--tilt, 0deg);
+    /* A nudge from where the page's layout puts it, in shares of the page's width. */
+    translate: var(--snapshot-x, 0cqi) var(--snapshot-y, 0cqi);
+}
+
+/* A strip of tape over the top edge, or across the top corner on the side the snapshot sits. */
+.book-page__snapshot::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -3cqi;
+    inset-inline-start: var(--tape-x, 50%);
+    inline-size: 30cqi;
+    block-size: 7cqi;
+    background: rgb(233 223 184 / 0.82);
+    box-shadow: 0 1px 2px rgb(58 35 24 / 0.08);
+    translate: -50% 0;
+    rotate: calc(var(--tilt, 0deg) * -1.4 + var(--tape-turn, 0deg));
+}
+
+/*
+ * Where the snapshot is taped in (resources/views/home.blade.php picks one
+ * for each page). Across: to the start or the end, the tape over that corner.
+ * Down: at the top (the default), between the title and the note, or low on
+ * the page above its label. Only the order on screen changes.
+ */
+.book-page--photo-start > .book-page__snapshot {
+    --tape-x: 6%;
+    --tape-turn: -38deg;
+
+    margin-inline: 1cqi auto;
+}
+
+.book-page--photo-end > .book-page__snapshot {
+    --tape-x: 94%;
+    --tape-turn: 38deg;
+
+    margin-inline: auto 1cqi;
+}
+
+.book-page--photo-mid > .book-page__snapshot,
+.book-page--photo-low > .book-page__snapshot {
+    order: 1;
+}
+
+.book-page--photo-mid > .book-page__note {
+    order: 2;
+}
+
+.book-page.book-page--photo-mid > .book-page__title,
+.book-page.book-page--photo-low > .book-page__title {
+    margin-block-start: 2cqi;
+}
+
+.book-page--photo-mid > .book-page__snapshot {
+    margin-block: 11cqi 6cqi;
+}
+
+/* Low on the page: the note keeps its distance, the snapshot sinks to the foot. */
+.book-page--photo-low > .book-page__note {
+    margin-block-end: 8cqi;
+}
+
+.book-page--photo-low > .book-page__snapshot {
+    margin-block-start: auto;
+}
+
+.book-page__photo {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    /* A phone photo held sideways. */
+    aspect-ratio: 4 / 3;
+    padding: 1rem;
+    background: var(--parchment);
+}
+
+.book-page__photo:has(img) {
+    padding: 0;
+}
+
+.book-page__photo img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.book-page > .book-page__title {
+    margin-block-start: 7cqi;
+}
+
+.book-page__title {
+    /* Nudges from where the layout puts them, in shares of the page's width, like the snapshot's. */
+    translate: var(--title-x, 0cqi) var(--title-y, 0cqi);
+    font-family: var(--font-hand);
+    /* The pen has one weight, so the titles stand out by size alone. */
+    font-size: clamp(1.75rem, 10.5cqi, 3rem);
+    font-weight: 400;
+    line-height: 1;
+}
+
+.book-page__note {
+    translate: var(--note-x, 0cqi) var(--note-y, 0cqi);
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: clamp(1.125rem, 5.2cqi, 1.625rem);
+    font-weight: 400;
+    line-height: 1.22;
+}
+
+/* A blank leaf: the back of a phone's page, and the endpaper beside the last page. */
+.book-page--blank {
+    padding: 0;
+    background:
+        radial-gradient(circle, rgb(58 35 24 / 0.16) 1px, transparent 1.5px) 0 0 / 18px 18px,
+        var(--grain),
+        var(--leaf);
+}
+
+/* The book: two pages either side of the spine, or one on a phone. */
+
+.about.is-book .book {
+    position: relative;
+    inline-size: calc(var(--page-w) * 2);
+    block-size: var(--page-h);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.about.is-book .book.is-dragging {
+    cursor: grabbing;
+}
+
+.about.is-book .book.is-single {
+    inline-size: var(--page-w);
+}
+
+.book:focus-visible {
+    outline-offset: 12px;
+    border-radius: 6px;
+}
+
+.book__stage {
+    --spine: 50%;
+
+    position: absolute;
+    inset: 0;
+    perspective: calc(var(--page-w) * 6);
+}
+
+.book.is-single .book__stage {
+    --spine: 0%;
+}
+
+/*
+ * On a phone the pages lie square, so page edges under the page stand in for
+ * the fan, one sliver for each leaf still to come. They cast the book's one
+ * shadow: every stacked leaf casting its own would darken it.
+ */
+.book.is-single .book__stage::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--spine);
+    z-index: -1;
+    inline-size: var(--page-w);
+    border-radius: 2px var(--page-radius) var(--page-radius) 2px;
+    background: var(--leaf-edge);
+    box-shadow: 0 28px 36px -30px rgb(58 35 24 / 0.55);
+    translate: calc(var(--stack-right, 0) * 1.5px) calc(var(--stack-right, 0) * 1px);
+}
+
+.book__base,
+.book__leaf {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--spine);
+    z-index: 0;
+    inline-size: var(--page-w);
+    transform-origin: left center;
+}
+
+/* The first page lies open on the left of the spine and never turns, so it fans out from its right edge. */
+.book__base--opening {
+    inset-inline-start: calc(var(--spine) - var(--page-w));
+    transform-origin: right center;
+}
+
+.book__leaf {
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.book__face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.book__face--back {
+    transform: rotateY(180deg);
+}
+
+.book__base > .book-page,
+.book__face > .book-page {
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: 2px var(--page-radius) var(--page-radius) 2px;
+    box-shadow:
+        0 1px 2px rgb(40 26 18 / 0.1),
+        0 16px 30px -18px rgb(40 26 18 / 0.4);
+}
+
+.book__base > .book-page.is-verso,
+.book__face > .book-page.is-verso {
+    border-radius: var(--page-radius) 2px 2px var(--page-radius);
+}
+
+.book.is-single .book-page {
+    box-shadow: 0 1px 1px rgb(58 35 24 / 0.08);
+}
+
+/* The fold: a hairline at the spine and the fall of light into it, on every page. */
+.book__base > .book-page::after,
+.book__face > .book-page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to right, rgb(58 35 24 / 0.28) 0 1px, rgb(58 35 24 / 0.1) 1px, rgb(58 35 24 / 0) 7%);
+}
+
+.book__base > .book-page.is-verso::after,
+.book__face > .book-page.is-verso::after {
+    background: linear-gradient(to left, rgb(58 35 24 / 0.28) 0 1px, rgb(58 35 24 / 0.1) 1px, rgb(58 35 24 / 0) 7%);
+}
+
+/*
+ * Shades over a page. ::before dims the pages further down a fan (--shade,
+ * set per leaf); ::after darkens a turning page towards the spine as it lifts,
+ * most when it stands upright (--fold 1), with a soft sheen sliding across it
+ * (--sheen-front, --sheen-back: src/aboutBookEffects.ts).
+ */
+.book__base::before,
+.book__face::before,
+.book__face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.book__base::before,
+.book__face::before {
+    border-radius: inherit;
+    background: rgb(52 36 26);
+    opacity: var(--shade, 0);
+}
+
+.book__base::before {
+    border-radius: 2px var(--page-radius) var(--page-radius) 2px;
+}
+
+.book__base--opening::before {
+    border-radius: var(--page-radius) 2px 2px var(--page-radius);
+}
+
+.book__face::after {
+    opacity: var(--fold, 0);
+    background:
+        linear-gradient(to right, rgb(255 249 238 / 0) calc(var(--sheen-front, 200%) - 24%), rgb(255 249 238 / 0.3) var(--sheen-front, 200%), rgb(255 249 238 / 0) calc(var(--sheen-front, 200%) + 24%)),
+        linear-gradient(to right, rgb(58 35 24 / 0.35), rgb(58 35 24 / 0.05) 70%);
+}
+
+.book__face--back::after {
+    background:
+        linear-gradient(to left, rgb(255 249 238 / 0) calc(var(--sheen-back, 200%) - 24%), rgb(255 249 238 / 0.3) var(--sheen-back, 200%), rgb(255 249 238 / 0) calc(var(--sheen-back, 200%) + 24%)),
+        linear-gradient(to left, rgb(58 35 24 / 0.35), rgb(58 35 24 / 0.05) 70%);
+}
+
+.book__face--front::before {
+    border-radius: 2px var(--page-radius) var(--page-radius) 2px;
+}
+
+.book__face--back::before {
+    border-radius: var(--page-radius) 2px 2px var(--page-radius);
+}
+
+/* The shadow a turning page casts on the page under it, one layer each side of the spine, set by src/aboutBookEffects.ts. */
+.book__cast {
+    position: absolute;
+    inset-block: 0;
+    inline-size: var(--page-w);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.book__cast--right {
+    inset-inline-start: var(--spine);
+    border-radius: 2px var(--page-radius) var(--page-radius) 2px;
+    background: linear-gradient(to right, rgb(40 24 16 / var(--cast-alpha)) var(--cast-from), rgb(40 24 16 / calc(var(--cast-alpha) * 0.45)) calc((var(--cast-from) + var(--cast-to)) / 2), rgb(40 24 16 / 0) var(--cast-to));
+}
+
+.book__cast--left {
+    inset-inline-start: calc(var(--spine) - var(--page-w));
+    border-radius: var(--page-radius) 2px 2px var(--page-radius);
+    background: linear-gradient(to left, rgb(40 24 16 / var(--cast-alpha)) var(--cast-from), rgb(40 24 16 / calc(var(--cast-alpha) * 0.45)) calc((var(--cast-from) + var(--cast-to)) / 2), rgb(40 24 16 / 0) var(--cast-to));
+}
+
+/*
+ * A lifted corner (--peel wide). The page is cut along the fold (the cut runs
+ * on past the page, so its shadow keeps clear of it) and the flap, the back of
+ * the corner, lies folded over on the page.
+ */
+.book__face--front.is-peeled {
+    clip-path: polygon(-40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% - var(--peel) - 40px), calc(100% - var(--peel) - 40px) calc(100% + 40px), -40px calc(100% + 40px));
+}
+
+.book__face--back.is-peeled {
+    clip-path: polygon(-40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), calc(var(--peel) + 40px) calc(100% + 40px), -40px calc(100% - var(--peel) - 40px));
+}
+
+.book__flap {
+    position: absolute;
+    inset-block-end: 0;
+    z-index: 2;
+    display: none;
+    inline-size: var(--peel);
+    block-size: var(--peel);
+    pointer-events: none;
+}
+
+.is-peeled > .book__flap {
+    display: block;
+}
+
+.book__flap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.book__face--front > .book__flap {
+    inset-inline-end: 0;
+    filter: drop-shadow(-4px -4px 6px rgb(40 24 16 / 0.3));
+}
+
+/* The crease runs along the diagonal from top right to bottom left; the tip points up and in. */
+.book__face--front > .book__flap::before {
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    background: linear-gradient(to top left, #DCCFB8 50%, #FBF7EF 62%, #EEE5D4);
+}
+
+.book__face--back > .book__flap {
+    inset-inline-start: 0;
+    filter: drop-shadow(4px -4px 6px rgb(40 24 16 / 0.3));
+}
+
+.book__face--back > .book__flap::before {
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    background: linear-gradient(to top right, #DCCFB8 50%, #FBF7EF 62%, #EEE5D4);
+}
+
+/*
+ * A bending page, standing in for the turning leaf: nested upright strips,
+ * each turned about its left edge a little further than the one it hangs
+ * from. Each shows its slice of a copy of the page on the front and of the
+ * page behind on the back, lit from one joint to the next.
+ */
+.book__curl {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--spine);
+    inline-size: var(--page-w);
+    transform-style: preserve-3d;
+    pointer-events: none;
+}
+
+.book__strip {
+    position: absolute;
+    inset-block: 0;
+    inline-size: calc(var(--page-w) / var(--strips));
+    transform-origin: left center;
+    transform-style: preserve-3d;
+}
+
+.book__strip--first {
+    inset-inline-start: 0;
+}
+
+.book__strip .book__strip {
+    inset-inline-start: 100%;
+}
+
+.book__strip-face {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    /* A hair wider than the strip, so no seam shows between strips. */
+    inline-size: calc(100% + 1px);
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.book__strip-face--back {
+    inset-inline-start: -1px;
+    transform: rotateY(180deg);
+}
+
+/* The outer strip ends square with the page and rounds its corners, so the light and shade stay on the paper. */
+.book__strip--last > .book__strip-face {
+    inset-inline-start: 0;
+    inline-size: 100%;
+}
+
+.book__strip--last > .book__strip-face--front {
+    border-radius: 0 var(--page-radius) var(--page-radius) 0;
+}
+
+.book__strip--last > .book__strip-face--back {
+    border-radius: var(--page-radius) 0 0 var(--page-radius);
+}
+
+.book__strip-sheet {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--page-w) / var(--strips) * var(--strip-offset) * -1);
+    inline-size: var(--page-w);
+}
+
+.book__strip-sheet > .book-page {
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: 2px var(--page-radius) var(--page-radius) 2px;
+    box-shadow: none;
+}
+
+.book__strip-face--back .book-page {
+    border-radius: var(--page-radius) 2px 2px var(--page-radius);
+}
+
+.book__strip-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.book__strip-face--front::after {
+    background:
+        linear-gradient(to right, rgb(255 250 240 / var(--light-a)), rgb(255 250 240 / var(--light-b))),
+        linear-gradient(to right, rgb(40 24 16 / var(--dark-a)), rgb(40 24 16 / var(--dark-b)));
+}
+
+.book__strip-face--back::after {
+    background:
+        linear-gradient(to left, rgb(255 250 240 / var(--light-a)), rgb(255 250 240 / var(--light-b))),
+        linear-gradient(to left, rgb(40 24 16 / var(--dark-a)), rgb(40 24 16 / var(--dark-b)));
+}
+
+/*
+ * Until the first turn: a note in the journal's hand under the page's lower
+ * corner, its arrow pointing up at the corner as it lifts. It comes in as the
+ * book is first seen and goes for good once a page turns.
+ */
+.book__note {
+    position: absolute;
+    inset-block-start: calc(100% + 0.5rem);
+    inset-inline-end: -0.25rem;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.2rem;
+    color: var(--espresso-ink-soft);
+    font-family: var(--font-hand);
+    font-size: 1.375rem;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 -0.375rem;
+    transition:
+        opacity 700ms ease,
+        translate 700ms var(--ease-out);
+}
+
+.book__note svg {
+    inline-size: 1.5em;
+    block-size: 1.5em;
+    margin-block-end: 0.35em;
+}
+
+.book.is-noted .book__note {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 1.2s;
+}
+
+.book.is-noted.is-turned .book__note {
+    opacity: 0;
+    transition-delay: 0s;
+}
+
+.book-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.book-controls[hidden] {
+    display: none;
+}
+
+/* One dot for each spread; the open one stretches into a bar. The button around each dot is the target. */
+.book-controls__dots {
+    display: flex;
+    align-items: center;
+}
+
+.book-controls__dot {
+    display: grid;
+    place-items: center;
+    block-size: var(--target-min);
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    cursor: pointer;
+}
+
+.book-controls__dot::before {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: var(--radius-pill);
+    background: rgb(243 230 214 / 0.32);
+    transition:
+        inline-size 450ms var(--ease-out),
+        background-color 300ms ease;
+}
+
+.book-controls__dot:hover::before {
+    background: rgb(243 230 214 / 0.6);
+}
+
+.book-controls__dot[aria-current="true"]::before {
+    inline-size: 1.75rem;
+    background: var(--espresso-ink);
+}
+
+/* Phones and tablets held upright: one page at a time. Keep in step with SINGLE_PAGE in src/aboutBook.ts. */
+@media (max-width: 820px) {
+    .about {
+        --page-w: min(100vw - 2 * var(--page-edge), 26rem);
+        --page-h: calc(var(--page-w) * 1.42);
+    }
+
+    /* The dots sit lower, leaving the note under the corner a line of its own. */
+    .about.is-book .book-controls {
+        margin-block-start: 1.5rem;
+    }
+}
+
+/*
+ * The kitchen: one shot of the bowl. It is pulled up over the about book with
+ * rounded top corners. Without JavaScript (or with reduced motion) it is the
+ * first frame and its words, stacked; src/kitchenStory.ts adds .is-scrubbed,
+ * makes it tall enough to scroll through, pins the stage and plays the film
+ * along with the scroll.
+ */
+
+.making {
+    position: relative;
+    z-index: 1;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--paper);
+    /* Cast upwards only, onto the book it covers: what the blur would spill below the kitchen, over the menu, is cut off. */
+    box-shadow: 0 -30px 50px -10px rgb(20 12 8 / 0.35);
+    clip-path: inset(-6rem 0 0 0);
+    /* Clips the film to the rounded corners; clip, unlike hidden, leaves the stage free to stick. */
+    overflow: clip;
+}
+
+/* Its own paper, so the grain over it has paper to darken where the film doesn't reach. */
+.making__stage {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    padding: var(--section-space) var(--page-edge);
+    background: var(--paper);
+}
+
+/*
+ * The page's grain, laid over the film so the kitchen's paper has it too (the
+ * films' paper is filmed in, so it can't show from behind). The same specks
+ * as the page's tile, on white (public/images/home/grain-overlay.webp),
+ * multiplied in: over the paper they look just like the page's, and the
+ * words stay above them. It moves with the stage, as the page's moves with
+ * the page.
+ */
+.making__stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: url('/images/home/grain-overlay.webp') 0 0 / 640px 640px;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+/* The 1280 × 720 film. Its frames fade to the page colour at every edge, so it can be cropped or overhang freely. */
+.making__film {
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.making__clip {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    transform-origin: 0 0;
+}
+
+.making__clip:not([data-making-pour]) {
+    display: none;
+}
+
+.making__copy {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 28rem;
+}
+
+/* Still, the pour's words sit over the empty left of its first frame, as they do when it plays. */
+.making__film,
+.making__copy--pour {
+    grid-area: 1 / 1;
+}
+
+.making__copy--pour {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    max-inline-size: min(28rem, 40%);
+}
+
+@media (max-width: 820px) {
+    .making__copy--pour {
+        grid-area: auto;
+        max-inline-size: none;
+    }
+}
+
+.making__title {
+    margin: 0;
+    font-family: var(--font-headline);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: var(--headline-weight);
+    line-height: 1.04;
+    letter-spacing: var(--headline-tracking);
+}
+
+.making__body {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 1.0625rem;
+}
+
+.making__hint {
+    display: none;
+}
+
+.making.is-scrubbed .making__stage {
+    position: sticky;
+    top: 0;
+    display: block;
+    block-size: 100svh;
+    padding: 0;
+    overflow: hidden;
+}
+
+.making.is-scrubbed .making__film {
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 1280px;
+    block-size: 720px;
+    aspect-ratio: auto;
+    transform-origin: 0 0;
+}
+
+.making.is-scrubbed .making__clip {
+    display: block;
+    inline-size: 1280px;
+    block-size: 720px;
+}
+
+.making__clip.is-hidden {
+    visibility: hidden;
+}
+
+/* One message at a time: it rises out of a soft blur, and sinks back into one. */
+.making.is-scrubbed .making__copy {
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 2;
+    max-inline-size: min(28rem, 36vw);
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 calc(-50% + 20px);
+    transition:
+        opacity 700ms var(--ease-out),
+        translate 700ms var(--ease-out),
+        filter 700ms var(--ease-out);
+    pointer-events: none;
+}
+
+.making.is-scrubbed .making__copy.is-shown {
+    opacity: 1;
+    filter: blur(0);
+    translate: 0 -50%;
+}
+
+/* The words sit in towards the middle, beside the smaller film (src/lib/kitchenTimeline.ts, WIDE_FILM_SHARE). */
+.making.is-scrubbed .making__copy--pour {
+    inset-inline-start: 16vw;
+}
+
+/* A little clear of the mixer (owner, 23 Nov). */
+.making.is-scrubbed .making__copy--mix {
+    inset-inline-start: 58vw;
+}
+
+/* Narrow enough to break as the owner laid them out: "Good things / don't need much." and "A little / homemade in / every bite." */
+.making.is-scrubbed .making__title {
+    max-inline-size: 7.15em;
+}
+
+.making.is-scrubbed .making__hint {
+    position: absolute;
+    inset-block-end: 2rem;
+    inset-inline-start: 50%;
+    z-index: 2;
+    display: block;
+    translate: -50% 0;
+    transition: opacity 500ms var(--ease-out);
+}
+
+@media (max-width: 820px) {
+    /* A phone keeps the bowl in the upper part of the screen and the words beneath it. */
+    .making.is-scrubbed .making__copy {
+        inset-block: auto 3.5rem;
+        inset-inline: var(--page-edge);
+        max-inline-size: none;
+        text-align: center;
+        translate: 0 20px;
+    }
+
+    .making.is-scrubbed .making__copy.is-shown {
+        translate: 0 0;
+    }
+
+    .making.is-scrubbed .making__copy--pour,
+    .making.is-scrubbed .making__copy--mix {
+        inset-inline-start: var(--page-edge);
+    }
+
+    .making.is-scrubbed .making__title {
+        max-inline-size: none;
+    }
+
+    .making.is-scrubbed .making__hint {
+        display: none;
+    }
+}
+
+/*
+ * The oven, on its own on the page. It comes in a little zoomed in and zooms
+ * out to its size as it arrives (src/kitchenStory.ts sets --zoom from 1 to 0),
+ * and back in if the page scrolls back. Then it bakes while it holds still.
+ */
+
+.oven {
+    position: relative;
+    padding: 2rem var(--page-edge) var(--section-space);
+}
+
+.oven__stage {
+    display: grid;
+    place-items: center;
+}
+
+.oven.is-scrubbed {
+    padding: 0 var(--page-edge);
+    /* The oven is zoomed in as it arrives, a little wider than the screen on a phone. */
+    overflow-x: clip;
+}
+
+.oven.is-scrubbed .oven__stage {
+    position: sticky;
+    top: 0;
+    block-size: 100svh;
+    padding-block: calc(var(--header-height) + 0.75rem) 1.5rem;
+}
+
+/* The box the oven fits in. It has no ground of its own. */
+.oven__panel {
+    --zoom: 0;
+
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    inline-size: min(100%, 92rem);
+    padding: 0.5rem;
+}
+
+/* All of the screen under the header. */
+.oven.is-scrubbed .oven__panel {
+    block-size: 100%;
+}
+
+/* The oven keeps its shape and is as big as the panel allows. */
+.oven__room {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    block-size: min(80svh, 64vw);
+    min-block-size: 14rem;
+}
+
+.oven.is-scrubbed .oven__room {
+    block-size: auto;
+}
+
+/*
+ * The oven picture's size and where its window starts, in its own pixels: the
+ * wide oven (public/images/home/oven-wide.webp), or on a phone the original
+ * (oven.webp). The window is the same in both, only further in on the wide one.
+ */
+.oven__machine {
+    --oven-w: 1943;
+    --oven-h: 1025;
+    --window-x: 327;
+
+    container-type: inline-size;
+    position: relative;
+    inline-size: min(100cqw, 100cqh * var(--oven-w) / var(--oven-h));
+    aspect-ratio: var(--oven-w) / var(--oven-h);
+    scale: calc(1 + var(--zoom) * 0.12);
+}
+
+.oven__body {
+    inline-size: 100%;
+    block-size: auto;
+}
+
+/* The window in the oven picture: 1287 × 665, at --window-x and 140 down. */
+.oven__window {
+    position: absolute;
+    inset-block-start: calc(140 / var(--oven-h) * 100%);
+    inset-inline-start: calc(var(--window-x) / var(--oven-w) * 100%);
+    inline-size: calc(1287 / var(--oven-w) * 100%);
+    block-size: calc(665 / var(--oven-h) * 100%);
+    overflow: hidden;
+    background: #000;
+}
+
+.oven__window video {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: brightness(var(--lamp, 1)) saturate(calc(0.85 + var(--lamp, 1) * 0.15));
+}
+
+/* The control strip under the window. */
+.oven__controls {
+    --amber: #FFB65C;
+
+    position: absolute;
+    inset-block-start: calc(822 / var(--oven-h) * 100%);
+    inset-inline: calc((var(--window-x) + 29) / var(--oven-w) * 100%);
+    block-size: calc(150 / var(--oven-h) * 100%);
+    display: flex;
+    align-items: center;
+    gap: 6cqi;
+    color: var(--amber);
+    font-family: var(--font-ui);
+}
+
+.oven__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    margin: 0;
+    font-size: clamp(0.5625rem, 1.3cqi, 0.8125rem);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.oven__dot {
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0.8em currentColor;
+}
+
+.oven__percent {
+    margin: 0;
+    font-size: clamp(1.5rem, 5cqi, 4.25rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 300;
+    line-height: 1;
+    text-shadow: 0 0 0.3em rgb(255 170 80 / 0.45);
+}
+
+.oven__percent small {
+    font-size: 0.4em;
+}
+
+.oven__meter {
+    display: grid;
+    gap: 0.7em;
+    flex: 1;
+    max-inline-size: 22cqi;
+    font-size: clamp(0.5rem, 1.1cqi, 0.75rem);
+}
+
+.oven__meter-track {
+    position: relative;
+    block-size: 0.5em;
+    border-radius: 999px;
+    background: rgb(255 182 92 / 0.18);
+}
+
+.oven__meter-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: calc(var(--bake, 1) * 100%);
+    border-radius: inherit;
+    background: currentColor;
+}
+
+.oven__meter-ends {
+    display: flex;
+    justify-content: space-between;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 820px) {
+    /* A phone has no height to spare: the oven is nearly as wide as the screen, in the middle of it. */
+    .oven.is-scrubbed {
+        padding-inline: 0.5rem;
+    }
+
+    .oven.is-scrubbed .oven__panel {
+        block-size: auto;
+        padding: 0;
+    }
+
+    .oven__room,
+    .oven.is-scrubbed .oven__room {
+        container-type: normal;
+        block-size: auto;
+        min-block-size: 0;
+    }
+
+    .oven__machine {
+        --oven-w: 1471;
+        --window-x: 91;
+
+        inline-size: 100%;
+    }
+
+    .oven__meter {
+        max-inline-size: 32cqi;
+    }
+}
+
+/*
+ * The way into the café. TODO(trial): tried three ways (owner, 23 Nov), chosen
+ * with html[data-entrance] (src/cafeEntranceTrial.ts): the walk to the door
+ * (A, .door), the arched doorway in the paper (B, .arch), or the storefront
+ * loop as before (.storefront, also what shows without JavaScript). Keep the
+ * one the owner picks and drop the others' rules.
+ */
+
+.door,
+.arch {
+    display: none;
+}
+
+html[data-entrance='door'] .door,
+html[data-entrance='arch'] .arch {
+    display: block;
+}
+
+html[data-entrance='door'] .storefront,
+html[data-entrance='arch'] .storefront {
+    display: none;
+}
+
+/* Now: the storefront, alive. */
+
+.storefront {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-block-size: 92svh;
+    padding: 4rem var(--page-edge);
+    overflow: hidden;
+    background: var(--night);
+    color: var(--paper);
+}
+
+.visit__video {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 27% 50%;
+}
+
+.storefront::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(28 17 11 / 0.85), rgb(28 17 11 / 0.1) 60%);
+}
+
+.visit__content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    max-inline-size: 34rem;
+}
+
+.storefront .label,
+.storefront .lede,
+.door .label,
+.arch__copy .label {
+    color: var(--on-glass-soft);
+}
+
+.storefront .button {
+    margin-block-start: 0.75rem;
+}
+
+/*
+ * A: the walk to the door. The section is a tall track; its stage sticks to
+ * the screen while the scroll plays the walk up to the shop, which develops
+ * out of the paper as it arrives (--arrive) and ends at the closed door, with
+ * night falling round it (--dusk) and the lamp light in its glass (--glow).
+ * Pointing at the door opens it a crack (--crack); src/cafeEntrance.ts sets
+ * them all. The film is a 16:9 box that always covers the screen, kept on the
+ * door when the screen is narrower than the film.
+ */
+
+.door {
+    position: relative;
+    background: var(--night);
+}
+
+.door.is-scrubbed {
+    block-size: 320svh;
+}
+
+.door__stage {
+    --arrive: 1;
+    --dusk: 1;
+    --glow: 1;
+    --crack: 0;
+
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100svh;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--paper);
+}
+
+/* The stage's foot fades into the night, where the footer's pavement begins. */
+.door__stage::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 30svh;
+    background: linear-gradient(to top, var(--night), rgb(28 17 11 / 0));
+    opacity: var(--dusk);
+    pointer-events: none;
+}
+
+.door__frame {
+    --frame-w: max(100%, 100svh * 16 / 9);
+    /* Where the door is in the film, across. */
+    --focus-x: 0.32;
+
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: clamp(100% - var(--frame-w), 50% - var(--focus-x) * var(--frame-w), 0%);
+    inline-size: var(--frame-w);
+    aspect-ratio: 16 / 9;
+    translate: 0 -50%;
+    scale: calc(1.1 - 0.1 * var(--arrive));
+}
+
+.door__film {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+/* Night falls everywhere but the door. */
+.door__dusk {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 26% 58% at 32% 42%, rgb(16 10 6 / 0) 25%, rgb(16 10 6 / 0.45) 62%, rgb(14 9 5 / 0.86) 100%),
+        linear-gradient(rgb(22 16 34 / 0.18), rgb(22 16 34 / 0.18));
+    opacity: var(--dusk);
+    transition: opacity 1.2s var(--ease-out);
+}
+
+/* The lamp light inside, through the door's glass and, once it opens, its edge. */
+.door__glow {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 11% 22% at 32% 33%, rgb(255 196 120 / 0.42), rgb(255 196 120 / 0) 70%),
+        radial-gradient(ellipse 4% 42% at 44.5% 48%, rgb(255 190 110 / calc(0.18 + 0.55 * var(--crack))), rgb(255 190 110 / 0) 75%);
+    mix-blend-mode: screen;
+    opacity: var(--glow);
+}
+
+/* The door, for the pointer: only once the walk has reached it. */
+.door__handle {
+    position: absolute;
+    inset-block: 3% 4%;
+    inset-inline: 19% 54%;
+    border-radius: 0.5rem;
+    pointer-events: none;
+}
+
+.door.is-at-door .door__handle {
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/*
+ * The paper the walk develops out of: thinning all over as it arrives, and
+ * solid paper at its top edge, fading over a stretch that shortens to nothing
+ * as it reaches the top of the screen, so the menu runs into it without an edge.
+ */
+.door__mist {
+    position: absolute;
+    inset: 0;
+    background: var(--paper) url('/images/home/grain.webp') 0 0 / 640px 640px;
+    mask-image:
+        linear-gradient(rgb(0 0 0 / calc(1 - var(--arrive))), rgb(0 0 0 / calc(1 - var(--arrive)))),
+        linear-gradient(black, rgb(0 0 0 / 0) calc(60% * (1 - var(--arrive))));
+    pointer-events: none;
+}
+
+.door__copy {
+    position: absolute;
+    inset-block-end: clamp(3rem, 14svh, 8rem);
+    inset-inline-end: var(--page-edge);
+    z-index: 2;
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    inline-size: min(30rem, 40vw);
+}
+
+.door__title {
+    font-size: clamp(2.5rem, 4.6vw, 4.5rem);
+    text-wrap: balance;
+}
+
+.door .button {
+    margin-block-start: 0.5rem;
+}
+
+/* With motion, the words wait at the door. */
+.door.is-scrubbed .door__copy {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 1.25rem;
+    transition:
+        opacity 0.7s var(--ease-out),
+        translate 0.7s var(--ease-out),
+        visibility 0s 0.7s;
+}
+
+.door.is-scrubbed.is-at-door .door__copy {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        opacity 0.9s var(--ease-out),
+        translate 0.9s var(--ease-out),
+        visibility 0s;
+}
+
+/* A click: the bell, the door opens, the night lifts, and the café takes the screen. */
+.door.is-opening .door__dusk,
+.door.is-opening .door__stage::after {
+    opacity: 0;
+}
+
+.door.is-scrubbed.is-opening .door__copy {
+    visibility: hidden;
+    opacity: 0;
+}
+
+.door__veil,
+.arch__veil {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: var(--night);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease-out);
+}
+
+.door.is-leaving .door__veil,
+.arch.is-leaving .arch__veil {
+    opacity: 1;
+}
+
+@media (max-width: 820px) {
+    .door__copy {
+        inset-inline: var(--page-edge);
+        inline-size: auto;
+    }
+}
+
+/*
+ * B: an arched doorway cut into the paper, the café lit up behind it and its
+ * light spilling onto the paper and the floor. The scroll walks through it:
+ * src/cafeEntrance.ts grows the arch round the eye until it is the whole
+ * screen (its clip-path), and places the words and the light beside it
+ * (--ax, --ay: its top left corner; --aw, --ah: its size; --open: 0 to 1).
+ */
+
+@property --hover-zoom {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+.arch {
+    position: relative;
+}
+
+.arch.is-scrubbed {
+    block-size: 280svh;
+}
+
+.arch__stage {
+    --ax: 40vw;
+    --ay: 20svh;
+    --aw: 20vw;
+    --ah: 30vw;
+    --open: 0;
+    --view-scale: 1.3;
+    --hover-zoom: 0;
+
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100svh;
+    overflow: hidden;
+    transition: --hover-zoom 0.6s var(--ease-out);
+}
+
+.arch__stage.is-hovered {
+    --hover-zoom: 1;
+}
+
+/* The light from the doorway: a glow on the wall round it and a pool on the floor before it. */
+.arch__spill {
+    position: absolute;
+    inset-block-start: var(--ay);
+    inset-inline-start: var(--ax);
+    inline-size: var(--aw);
+    block-size: var(--ah);
+    opacity: calc((1 - var(--open)) * (0.85 + 0.15 * var(--hover-zoom)));
+    pointer-events: none;
+}
+
+.arch__spill::before {
+    content: '';
+    position: absolute;
+    inset: -45% -110%;
+    background: radial-gradient(closest-side, rgb(242 170 90 / 0.5), rgb(242 170 90 / 0.18) 55%, rgb(242 170 90 / 0));
+}
+
+.arch__spill::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 96%;
+    inset-inline: -55%;
+    block-size: 42%;
+    background: radial-gradient(closest-side, rgb(236 150 70 / 0.42), rgb(236 150 70 / 0.14) 60%, rgb(236 150 70 / 0));
+}
+
+.arch__window {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    background: var(--night);
+    cursor: pointer;
+    /* Replaced by the arch's path from src/cafeEntrance.ts. */
+    clip-path: inset(30% 40% 20% 40% round 50% 50% 0 0);
+}
+
+.arch__view {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+    object-position: 60% 55%;
+    transform-origin: var(--origin-x, 50%) var(--origin-y, 55%);
+    scale: calc(var(--view-scale) + 0.05 * var(--hover-zoom));
+}
+
+/* Deeper inside, darker at the foot: the words read, and the night of the footer follows. */
+.arch__shade {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 60% 50% at 50% 50%, rgb(28 17 11 / 0), rgb(28 17 11 / 0.35)),
+        linear-gradient(to top, var(--night), rgb(28 17 11 / 0.55) 16%, rgb(28 17 11 / 0) 48%);
+    opacity: var(--open);
+}
+
+.arch__words {
+    position: absolute;
+    inset-block-start: calc(var(--ay) + var(--ah) * 0.55);
+    z-index: 1;
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2rem, 4.4vw, 4.25rem);
+    white-space: nowrap;
+    opacity: calc(1 - min(1, var(--open) * 5));
+    translate: 0 -50%;
+    pointer-events: none;
+}
+
+.arch__words--before {
+    inset-inline-end: calc(100% - var(--ax) + clamp(1.25rem, 3vw, 3rem));
+}
+
+.arch__words--after {
+    inset-inline-start: calc(var(--ax) + var(--aw) + clamp(1.25rem, 3vw, 3rem));
+}
+
+.arch__copy {
+    position: absolute;
+    inset-block-end: clamp(3rem, 12svh, 7rem);
+    inset-inline-start: var(--page-edge);
+    z-index: 2;
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 1.25rem;
+    transition:
+        opacity 0.7s var(--ease-out),
+        translate 0.7s var(--ease-out),
+        visibility 0s 0.7s;
+}
+
+.arch.is-inside .arch__copy {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        opacity 0.9s var(--ease-out),
+        translate 0.9s var(--ease-out),
+        visibility 0s;
+}
+
+/* Less motion: the doorway stands in the paper, and its way in waits below it. */
+.arch.is-still .arch__copy {
+    inset-inline: 0;
+    inset-block-end: clamp(1.5rem, 6svh, 3rem);
+    justify-items: center;
+    visibility: visible;
+    opacity: 1;
+    translate: none;
+}
+
+.arch.is-still .arch__copy .label {
+    color: var(--ink-soft);
+}
+
+.arch.is-still .arch__copy .button {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+/* Upright screens: the words above and below the doorway. */
+@media (max-width: 700px) {
+    .arch__words {
+        inset-inline: 0;
+        text-align: center;
+        translate: none;
+    }
+
+    .arch__words--before {
+        inset-block-start: auto;
+        inset-block-end: calc(100% - var(--ay) + 1.25rem);
+    }
+
+    .arch__words--after {
+        inset-block-start: calc(var(--ay) + var(--ah) + 1.25rem);
+    }
+}
+
+/* Footer. */
+
+.site-footer {
+    display: grid;
+    justify-items: center;
+    padding: 4rem var(--page-edge) 3rem;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.site-footer__board {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+.site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+}
+
+/* The plain footer keeps to Instagram, as before. */
+.site-footer__facebook,
+.site-footer__lockup {
+    display: none;
+}
+
+.site-footer__brand {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    margin-block-end: 0.5rem;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: var(--display-weight);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+}
+
+.site-footer__mark {
+    inline-size: 3rem;
+    block-size: auto;
+}
+
+/*
+ * After the door (A) or the arch (B): the night outside the shop, its light
+ * falling on the pavement, and the A-board out front holding the footer,
+ * chalked by hand. TODO(trial): see the café's trial above.
+ */
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer {
+    --chalk: #EFE8DC;
+    --chalk-soft: rgb(239 232 220 / 0.7);
+    --board: #26292A;
+    --timber: #6E4529;
+    --font-hand: var(--font-nanum-pen-script, 'Bradley Hand', cursive);
+
+    position: relative;
+    padding-block: clamp(3rem, 8svh, 5rem) clamp(4rem, 12svh, 7rem);
+    /* The shop's light, falling on the pavement round the board. */
+    background:
+        radial-gradient(ellipse 38% 46% at 50% 52%, rgb(242 170 90 / 0.13), rgb(242 170 90 / 0) 70%),
+        linear-gradient(var(--night), #140C08);
+    color: var(--chalk-soft);
+    font-family: var(--font-hand);
+    font-size: 1.375rem;
+    line-height: 1.25;
+}
+
+/* The pavement's joints, fading into the dark. */
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 9rem),
+        repeating-linear-gradient(0deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 4.5rem);
+    mask-image: linear-gradient(to bottom, transparent, black 35%, black 70%, transparent);
+    pointer-events: none;
+}
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board {
+    position: relative;
+    gap: 0.625rem;
+    inline-size: min(100%, 24rem);
+    padding: 1.75rem 1.5rem 2rem;
+    border: 0.75rem solid var(--timber);
+    border-radius: 0.875rem;
+    /* The shop's light from above, and old chalk wiped off in passing. */
+    background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgb(255 236 210 / 0.1), rgb(255 236 210 / 0) 70%),
+        radial-gradient(ellipse 40% 22% at 28% 72%, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0)),
+        radial-gradient(ellipse 30% 18% at 74% 30%, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0)),
+        var(--board);
+    box-shadow:
+        inset 0 0 2.5rem rgb(0 0 0 / 0.45),
+        0 2.5rem 3rem -1.5rem rgb(0 0 0 / 0.7);
+    rotate: -1.2deg;
+}
+
+/* The A-board's legs, on the pavement. */
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board::before,
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(100% + 0.75rem);
+    inline-size: 0.75rem;
+    block-size: 2.75rem;
+    border-radius: 0 0 0.25rem 0.25rem;
+    background: linear-gradient(90deg, #5A3820, var(--timber));
+}
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board::before {
+    inset-inline-start: 1rem;
+    rotate: 6deg;
+}
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board::after {
+    inset-inline-end: 1rem;
+    rotate: -6deg;
+}
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__brand {
+    color: var(--chalk);
+    font-family: var(--font-hand);
+    font-size: 0;
+}
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__mark {
+    display: none;
+}
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__lockup {
+    display: block;
+    inline-size: 6.5rem;
+    block-size: auto;
+    opacity: 0.92;
+}
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__facebook {
+    display: inline;
+}
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer a {
+    color: var(--chalk);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer .placeholder-stamp {
+    margin-block-start: 0.5rem;
+    font-size: 0.625rem;
+}
+
+/* Motion, only for visitors who have not asked for less of it. */
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero__text > .label,
+    .hero__text > .lede,
+    .hero__actions,
+    .hero__line {
+        animation: rise-in 1s var(--ease-out) both;
+    }
+
+    .hero__line:nth-child(2) {
+        animation-delay: 120ms;
+    }
+
+    .hero__text > .lede {
+        animation-delay: 220ms;
+    }
+
+    .hero__actions {
+        animation-delay: 300ms;
+    }
+
+    /* The photo settles in, drawing back a little from the scones. */
+    .hero__photo img {
+        animation: settle-in 2.4s var(--ease-out) both;
+    }
+
+    .hero__scroll-line {
+        animation: scroll-hint 2.2s var(--ease-camera) infinite;
+    }
+}
+
+@keyframes settle-in {
+    from {
+        scale: 1.05;
+    }
+}
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        translate: 0 0.6em;
+    }
+}
+
+@keyframes scroll-hint {
+    0% {
+        scale: 1 0;
+        transform-origin: top;
+    }
+
+    50% {
+        scale: 1 1;
+        transform-origin: top;
+    }
+
+    51% {
+        transform-origin: bottom;
+    }
+
+    100% {
+        scale: 1 0;
+        transform-origin: bottom;
+    }
+}

@@ -1,0 +1,30 @@
+/* Placeholder stamp: paper fill and dashed ink, readable over dark stills and light paper. */
+
+.placeholder-stamp {
+    box-sizing: border-box;
+    display: inline-block;
+    max-inline-size: 100%;
+    padding: 0.1875rem 0.5rem;
+    border: 1px dashed var(--ink);
+    border-radius: 3px;
+    background: rgb(241 233 218 / 0.94);
+    box-shadow:
+        0 0 0 1px rgb(241 233 218 / 0.55),
+        0 1px 3px rgb(28 17 11 / 0.35);
+    color: var(--ink);
+    font-family: var(--font-type);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0.04em;
+    text-align: start;
+    text-transform: none;
+    vertical-align: middle;
+    white-space: normal;
+}
+
+.placeholder-stamp__kind {
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
