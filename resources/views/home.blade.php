@@ -84,12 +84,12 @@
     ];
 
     // Where each page's snapshot is taped in, as if stuck down by hand: high, low or between the title and the note, to one side or the other, at its own lean and size. Facing pages, and pages in a row on a phone, never match. Starts over if pages are added.
-    // 'nudges' move the photo, the title and the note from there, as [x, y] in shares of the page's width (cqi): where the owner dragged them (22 Nov).
+    // 'nudges' move the photo, the title and the note from there, as [x, y] in shares of the page's width (cqi): where the owner placed them (final, 13 Dec).
     $snapshotPlaces = [
-        ['row' => 'top', 'side' => 'start', 'tilt' => '-2.4deg', 'width' => '80%', 'nudges' => ['snapshot' => [7.3, 13.8], 'title' => [2.1, 21.6], 'note' => [2.1, 21.5]]],
-        ['row' => 'low', 'side' => 'end', 'tilt' => '2deg', 'width' => '74%', 'nudges' => ['snapshot' => [-18.4, -20.8], 'title' => [-1.4, 10.6], 'note' => [-1.4, 11.5]]],
-        ['row' => 'mid', 'side' => 'end', 'tilt' => '1.6deg', 'width' => '70%', 'nudges' => ['snapshot' => [-15.6, 2.3], 'title' => [0, 0], 'note' => [0.4, 4.5]]],
-        ['row' => 'top', 'side' => 'start', 'tilt' => '-1.4deg', 'width' => '76%', 'nudges' => ['snapshot' => [-0.9, 21.7], 'title' => [36.2, -59.8], 'note' => [1.1, 10.4]]],
+        ['row' => 'top', 'side' => 'start', 'tilt' => '-2.4deg', 'width' => '80%', 'nudges' => ['snapshot' => [9.6, 14], 'title' => [2.1, 21.6], 'note' => [2.1, 21.5]]],
+        ['row' => 'low', 'side' => 'end', 'tilt' => '2deg', 'width' => '74%', 'nudges' => ['snapshot' => [-11.2, -19.9], 'title' => [-1.4, 10.6], 'note' => [-1.4, 11.5]]],
+        ['row' => 'mid', 'side' => 'end', 'tilt' => '1.6deg', 'width' => '70%', 'nudges' => ['snapshot' => [-3.4, -2.8], 'title' => [0, 0], 'note' => [0.6, -0.4]]],
+        ['row' => 'top', 'side' => 'start', 'tilt' => '-1.4deg', 'width' => '76%', 'nudges' => ['snapshot' => [10.6, 37], 'title' => [32, -50.8], 'note' => [1.8, 35.4]]],
         ['row' => 'low', 'side' => 'start', 'tilt' => '-2deg', 'width' => '72%', 'nudges' => ['snapshot' => [11.9, -13.4], 'title' => [2.6, 20.7], 'note' => [2.7, 24]]],
         ['row' => 'top', 'side' => 'end', 'tilt' => '2.6deg', 'width' => '78%', 'nudges' => ['snapshot' => [-11.6, 19.1], 'title' => [-2, 28.4], 'note' => [-0.8, 30.9]]],
         ['row' => 'mid', 'side' => 'start', 'tilt' => '-1.2deg', 'width' => '68%', 'nudges' => ['snapshot' => [30.9, -17.4], 'title' => [0.8, 69.4], 'note' => [0.5, 3.4]]],
@@ -362,20 +362,13 @@
             </section>
 
             {{--
-                TODO(trial): the way into the café, tried three ways (owner, 23 Nov: "inside is another world"), switched
-                at the foot of the screen (src/cafeEntranceTrial.ts). Keep the one the owner picks, then remove the others,
-                the switch and the html[data-entrance] rules.
-                - door (A): the walk up to the shop plays along with the scroll (public/videos/home/door-walk.mp4, the
-                  walkthrough's door clip with a keyframe every 3 frames) and stops at the closed door while night falls
-                  round it. Pointing at the door opens it a crack; a click rings the bell, opens it, and walks on into
-                  the walkthrough, which then starts inside (src/cafeEntrance.ts).
-                - arch (B): an arched doorway cut into the paper, the café glowing through it, grows as the page
-                  scrolls until it is the whole screen, as if walking through it.
-                - now: the storefront loop and its button, as before.
-                Both new ones end at night, and the footer is then the A-board on the pavement outside.
+                The way into the café (owner's pick, 13 Dec, of the three tried on 23 Nov): the walk up to the shop plays
+                along with the scroll (public/videos/home/door-walk.mp4, the walkthrough's door clip with a keyframe every
+                3 frames) and stops at the closed door while night falls round it. Pointing at the door opens it a crack;
+                a click rings the bell, opens it, and walks on into the walkthrough, which then starts inside
+                (src/cafeEntrance.ts). The footer is then the A-board on the pavement outside.
             --}}
             <section id="visit" class="visit" aria-label="The café" data-visit>
-                {{-- A: the walk to the door. --}}
                 <div class="door" aria-labelledby="door-title" data-door>
                     <div class="door__stage" data-header-tone="dark">
                         <div class="door__frame">
@@ -389,7 +382,7 @@
                         </div>
                         <span class="door__mist" aria-hidden="true"></span>
 
-                        {{-- TODO(copy): Claude's draft, the same in A and B. --}}
+                        {{-- TODO(copy): Claude's draft. --}}
                         <div class="door__copy">
                             <p class="label">The café</p>
                             <h2 id="door-title" class="display door__title">There's a little more inside.</h2>
@@ -398,56 +391,21 @@
                         <span class="door__veil" aria-hidden="true"></span>
                     </div>
                 </div>
-
-                {{-- B: the arched doorway in the paper. --}}
-                <div class="arch" aria-labelledby="arch-title" data-arch>
-                    <div class="arch__stage">
-                        <span class="arch__spill" aria-hidden="true"></span>
-                        <h2 id="arch-title" class="visually-hidden">There's a little more inside.</h2>
-                        <p class="display arch__words arch__words--before" aria-hidden="true">There's a little</p>
-                        <p class="display arch__words arch__words--after" aria-hidden="true">more inside.</p>
-                        <a class="arch__window" href="{{ route('experience') }}" tabindex="-1" aria-hidden="true" data-header-tone="dark" data-arch-window>
-                            <img class="arch__view" src="/experience/stills/doorway-v2.jpg" width="1670" height="942" alt="" loading="lazy" decoding="async">
-                            <span class="arch__shade"></span>
-                        </a>
-                        <div class="arch__copy">
-                            <p class="label">The café</p>
-                            <a class="button button--light" href="{{ route('experience') }}" data-arch-open>Step inside</a>
-                        </div>
-                        <span class="arch__veil" aria-hidden="true"></span>
-                    </div>
-                </div>
-
-                {{-- Now: the storefront, alive. --}}
-                <div class="storefront" aria-labelledby="visit-title" data-header-tone="dark">
-                    <video class="visit__video" muted loop playsinline preload="none" poster="/experience/stills/exterior.jpg" aria-hidden="true" data-visit-video>
-                        <source src="/experience/clips/exterior-loop.mp4" type="video/mp4">
-                    </video>
-
-                    <div class="visit__content" data-reveal>
-                        <p class="label">The café</p>
-                        <h2 id="visit-title" class="display">Step inside scoffee</h2>
-                        <p class="lede">Open the door, pick a scone from the cabinet, and look around the café.</p>
-                        <a class="button button--light" href="{{ route('experience') }}">Step inside</a>
-                    </div>
-                </div>
             </section>
         </main>
 
-        {{-- After the door (A) or the arch (B), the night outside, with the shop's A-board on the pavement holding the footer. --}}
-        <footer class="site-footer" data-site-footer>
+        {{-- After the door, the night outside, with the shop's A-board on the pavement holding the footer. --}}
+        <footer class="site-footer" data-site-footer data-header-tone="dark">
             <div class="site-footer__board">
                 <a class="site-footer__brand" href="{{ route('home') }}">
-                    <img class="site-footer__mark" src="/images/logo-mark.png" width="262" height="222" alt="">
                     <img class="site-footer__lockup" src="/images/logo-lockup-cream.png" width="360" height="320" alt="">
                     <span>scoffee</span>
                 </a>
                 <p>Handmade bakes · Honest ingredients · Baked fresh daily</p>
                 <p class="site-footer__links">
                     <a href="{{ $instagram['url'] }}" target="_blank" rel="noopener">{{ $instagram['handle'] }}</a>
-                    <a class="site-footer__facebook" href="{{ $facebook['url'] }}" target="_blank" rel="noopener">Facebook · {{ $facebook['name'] }}</a>
+                    <a href="{{ $facebook['url'] }}" target="_blank" rel="noopener">Facebook · {{ $facebook['name'] }}</a>
                 </p>
-                <p><span class="placeholder-stamp"><span class="placeholder-stamp__kind">Placeholder</span> · address and opening hours to be confirmed</span></p>
             </div>
         </footer>
     </body>

@@ -13,18 +13,24 @@ export const clamp = (value: number, low = 0, high = 1): number => Math.min(high
 /**
  * Runs a frame callback on every animation frame while a section is near the
  * screen, and not at all otherwise. The callback gets the seconds since the
- * last frame. A section that is not shown (display: none) never runs it.
+ * last frame, but Infinity on the first frame after the section comes near
+ * again: the page may have moved far while it was away, so whatever glides
+ * should be where it belongs at once rather than replay the way there (that
+ * flashed past clips, 13 Dec). A section that is not shown (display: none)
+ * never runs it.
  */
 export function whileNearScreen(section: HTMLElement, onFrame: (seconds: number) => void): void {
     let running = false;
     let last = 0;
+    let resuming = true;
 
     const frame = (now: number) => {
         if (!running) {
             return;
         }
 
-        onFrame(Math.min((now - last) / 1000, 0.1));
+        onFrame(resuming ? Infinity : Math.min((now - last) / 1000, 0.1));
+        resuming = false;
         last = now;
         requestAnimationFrame(frame);
     };
@@ -37,13 +43,14 @@ export function whileNearScreen(section: HTMLElement, onFrame: (seconds: number)
                 requestAnimationFrame(frame);
             } else if (!entry.isIntersecting) {
                 running = false;
+                resuming = true;
             }
         },
         { rootMargin: '50% 0px' },
     ).observe(section);
 }
 
-/** Glides a shown value towards a target with a little inertia, so a flick of the wheel glides rather than jumps. */
+/** Glides a shown value towards a target with a little inertia, so a flick of the wheel glides rather than jumps. Infinity seconds jumps straight there. */
 export function glider(smoothing = SMOOTHING): (target: number, seconds: number) => number {
     let shown: number | null = null;
 

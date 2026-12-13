@@ -12,7 +12,7 @@ An interactive website for a small handmade scone and coffee brand: a storybook,
 | **Baking story** | **Menu and order** |
 | <img src="docs/screenshots/baking-story.jpg" alt="Scroll-driven baking story"> | <img src="docs/screenshots/menu.jpg" alt="Flavour menu with an order receipt"> |
 | **3D flavours** | **Café entrance** |
-| <img src="docs/screenshots/flavour-3d.jpg" alt="3D scone split open with its ingredients"> | <img src="docs/screenshots/cafe-entrance.jpg" alt="Café entrance at the start of the walkthrough"> |
+| <img src="docs/screenshots/flavour-3d.jpg" alt="Matcha Cream Cheese scone split open in 3D with its ingredients"> | <img src="docs/screenshots/cafe-entrance.jpg" alt="Café entrance at the start of the walkthrough"> |
 
 ## Highlights
 

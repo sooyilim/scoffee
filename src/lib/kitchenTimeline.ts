@@ -201,3 +201,30 @@ export function ovenFrame(arrival: number, progress: number): OvenFrame {
         bake: clamp((progress - 0.08) / 0.84),
     };
 }
+
+/**
+ * Which of the kitchen's clips to show on this frame, so that a swap never
+ * uncovers a blank or stale picture (owner, 13 Dec: it flashed). A wanted clip
+ * shows once it is ready, which for a video means it has the frame it was
+ * asked for; a clip no longer wanted stays up until every wanted clip has
+ * been showing for a whole frame, so whatever comes in has painted first.
+ */
+export function clipsToShow<Clip>(wanted: ReadonlySet<Clip>, shownLastFrame: ReadonlySet<Clip>, isReady: (clip: Clip) => boolean): Set<Clip> {
+    const shown = new Set<Clip>();
+
+    for (const clip of wanted) {
+        if (shownLastFrame.has(clip) || isReady(clip)) {
+            shown.add(clip);
+        }
+    }
+
+    const settled = [...wanted].every((clip) => shownLastFrame.has(clip));
+
+    if (!settled) {
+        for (const clip of shownLastFrame) {
+            shown.add(clip);
+        }
+    }
+
+    return shown;
+}

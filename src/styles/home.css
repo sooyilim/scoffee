@@ -2085,8 +2085,9 @@ a {
     block-size: 720px;
 }
 
+/* Faded rather than hidden, so a browser keeps each film's picture ready to show again (Safari dropped it: a flash). */
 .making__clip.is-hidden {
-    visibility: hidden;
+    opacity: 0;
 }
 
 /* One message at a time: it rises out of a soft blur, and sinks back into one. */
@@ -2370,81 +2371,10 @@ a {
 }
 
 /*
- * The way into the café. TODO(trial): tried three ways (owner, 23 Nov), chosen
- * with html[data-entrance] (src/cafeEntranceTrial.ts): the walk to the door
- * (A, .door), the arched doorway in the paper (B, .arch), or the storefront
- * loop as before (.storefront, also what shows without JavaScript). Keep the
- * one the owner picks and drop the others' rules.
- */
-
-.door,
-.arch {
-    display: none;
-}
-
-html[data-entrance='door'] .door,
-html[data-entrance='arch'] .arch {
-    display: block;
-}
-
-html[data-entrance='door'] .storefront,
-html[data-entrance='arch'] .storefront {
-    display: none;
-}
-
-/* Now: the storefront, alive. */
-
-.storefront {
-    position: relative;
-    display: grid;
-    align-items: end;
-    min-block-size: 92svh;
-    padding: 4rem var(--page-edge);
-    overflow: hidden;
-    background: var(--night);
-    color: var(--paper);
-}
-
-.visit__video {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    object-position: 27% 50%;
-}
-
-.storefront::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgb(28 17 11 / 0.85), rgb(28 17 11 / 0.1) 60%);
-}
-
-.visit__content {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    justify-items: start;
-    gap: 1.25rem;
-    max-inline-size: 34rem;
-}
-
-.storefront .label,
-.storefront .lede,
-.door .label,
-.arch__copy .label {
-    color: var(--on-glass-soft);
-}
-
-.storefront .button {
-    margin-block-start: 0.75rem;
-}
-
-/*
- * A: the walk to the door. The section is a tall track; its stage sticks to
- * the screen while the scroll plays the walk up to the shop, which develops
- * out of the paper as it arrives (--arrive) and ends at the closed door, with
+ * The way into the café: the walk to the door (owner's pick, 13 Dec). The
+ * section is a tall track; its stage sticks to the screen while the scroll
+ * plays the walk up to the shop, which develops out of the paper as it
+ * arrives (--arrive) and ends at the closed door, with
  * night falling round it (--dusk) and the lamp light in its glass (--glow).
  * Pointing at the door opens it a crack (--crack); src/cafeEntrance.ts sets
  * them all. The film is a 16:9 box that always covers the screen, kept on the
@@ -2454,6 +2384,10 @@ html[data-entrance='arch'] .storefront {
 .door {
     position: relative;
     background: var(--night);
+}
+
+.door .label {
+    color: var(--on-glass-soft);
 }
 
 .door.is-scrubbed {
@@ -2610,8 +2544,7 @@ html[data-entrance='arch'] .storefront {
     opacity: 0;
 }
 
-.door__veil,
-.arch__veil {
+.door__veil {
     position: absolute;
     inset: 0;
     z-index: 3;
@@ -2621,8 +2554,7 @@ html[data-entrance='arch'] .storefront {
     transition: opacity 0.6s var(--ease-out);
 }
 
-.door.is-leaving .door__veil,
-.arch.is-leaving .arch__veil {
+.door.is-leaving .door__veil {
     opacity: 1;
 }
 
@@ -2634,271 +2566,34 @@ html[data-entrance='arch'] .storefront {
 }
 
 /*
- * B: an arched doorway cut into the paper, the café lit up behind it and its
- * light spilling onto the paper and the floor. The scroll walks through it:
- * src/cafeEntrance.ts grows the arch round the eye until it is the whole
- * screen (its clip-path), and places the words and the light beside it
- * (--ax, --ay: its top left corner; --aw, --ah: its size; --open: 0 to 1).
+ * Footer: the night outside the shop, its light falling on the pavement, and
+ * the A-board out front holding the footer, in the page's own type: the body
+ * serif for the line, the label face for the links (owner, 13 Dec).
  */
-
-@property --hover-zoom {
-    syntax: '<number>';
-    inherits: true;
-    initial-value: 0;
-}
-
-.arch {
-    position: relative;
-}
-
-.arch.is-scrubbed {
-    block-size: 280svh;
-}
-
-.arch__stage {
-    --ax: 40vw;
-    --ay: 20svh;
-    --aw: 20vw;
-    --ah: 30vw;
-    --open: 0;
-    --view-scale: 1.3;
-    --hover-zoom: 0;
-
-    position: sticky;
-    inset-block-start: 0;
-    block-size: 100svh;
-    overflow: hidden;
-    transition: --hover-zoom 0.6s var(--ease-out);
-}
-
-.arch__stage.is-hovered {
-    --hover-zoom: 1;
-}
-
-/* The light from the doorway: a glow on the wall round it and a pool on the floor before it. */
-.arch__spill {
-    position: absolute;
-    inset-block-start: var(--ay);
-    inset-inline-start: var(--ax);
-    inline-size: var(--aw);
-    block-size: var(--ah);
-    opacity: calc((1 - var(--open)) * (0.85 + 0.15 * var(--hover-zoom)));
-    pointer-events: none;
-}
-
-.arch__spill::before {
-    content: '';
-    position: absolute;
-    inset: -45% -110%;
-    background: radial-gradient(closest-side, rgb(242 170 90 / 0.5), rgb(242 170 90 / 0.18) 55%, rgb(242 170 90 / 0));
-}
-
-.arch__spill::after {
-    content: '';
-    position: absolute;
-    inset-block-start: 96%;
-    inset-inline: -55%;
-    block-size: 42%;
-    background: radial-gradient(closest-side, rgb(236 150 70 / 0.42), rgb(236 150 70 / 0.14) 60%, rgb(236 150 70 / 0));
-}
-
-.arch__window {
-    position: absolute;
-    inset: 0;
-    display: block;
-    overflow: hidden;
-    background: var(--night);
-    cursor: pointer;
-    /* Replaced by the arch's path from src/cafeEntrance.ts. */
-    clip-path: inset(30% 40% 20% 40% round 50% 50% 0 0);
-}
-
-.arch__view {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    max-inline-size: none;
-    object-fit: cover;
-    object-position: 60% 55%;
-    transform-origin: var(--origin-x, 50%) var(--origin-y, 55%);
-    scale: calc(var(--view-scale) + 0.05 * var(--hover-zoom));
-}
-
-/* Deeper inside, darker at the foot: the words read, and the night of the footer follows. */
-.arch__shade {
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(ellipse 60% 50% at 50% 50%, rgb(28 17 11 / 0), rgb(28 17 11 / 0.35)),
-        linear-gradient(to top, var(--night), rgb(28 17 11 / 0.55) 16%, rgb(28 17 11 / 0) 48%);
-    opacity: var(--open);
-}
-
-.arch__words {
-    position: absolute;
-    inset-block-start: calc(var(--ay) + var(--ah) * 0.55);
-    z-index: 1;
-    margin: 0;
-    color: var(--ink);
-    font-size: clamp(2rem, 4.4vw, 4.25rem);
-    white-space: nowrap;
-    opacity: calc(1 - min(1, var(--open) * 5));
-    translate: 0 -50%;
-    pointer-events: none;
-}
-
-.arch__words--before {
-    inset-inline-end: calc(100% - var(--ax) + clamp(1.25rem, 3vw, 3rem));
-}
-
-.arch__words--after {
-    inset-inline-start: calc(var(--ax) + var(--aw) + clamp(1.25rem, 3vw, 3rem));
-}
-
-.arch__copy {
-    position: absolute;
-    inset-block-end: clamp(3rem, 12svh, 7rem);
-    inset-inline-start: var(--page-edge);
-    z-index: 2;
-    display: grid;
-    justify-items: start;
-    gap: 1.25rem;
-    visibility: hidden;
-    opacity: 0;
-    translate: 0 1.25rem;
-    transition:
-        opacity 0.7s var(--ease-out),
-        translate 0.7s var(--ease-out),
-        visibility 0s 0.7s;
-}
-
-.arch.is-inside .arch__copy {
-    visibility: visible;
-    opacity: 1;
-    translate: 0 0;
-    transition:
-        opacity 0.9s var(--ease-out),
-        translate 0.9s var(--ease-out),
-        visibility 0s;
-}
-
-/* Less motion: the doorway stands in the paper, and its way in waits below it. */
-.arch.is-still .arch__copy {
-    inset-inline: 0;
-    inset-block-end: clamp(1.5rem, 6svh, 3rem);
-    justify-items: center;
-    visibility: visible;
-    opacity: 1;
-    translate: none;
-}
-
-.arch.is-still .arch__copy .label {
-    color: var(--ink-soft);
-}
-
-.arch.is-still .arch__copy .button {
-    background: var(--ink);
-    color: var(--paper);
-}
-
-/* Upright screens: the words above and below the doorway. */
-@media (max-width: 700px) {
-    .arch__words {
-        inset-inline: 0;
-        text-align: center;
-        translate: none;
-    }
-
-    .arch__words--before {
-        inset-block-start: auto;
-        inset-block-end: calc(100% - var(--ay) + 1.25rem);
-    }
-
-    .arch__words--after {
-        inset-block-start: calc(var(--ay) + var(--ah) + 1.25rem);
-    }
-}
-
-/* Footer. */
 
 .site-footer {
-    display: grid;
-    justify-items: center;
-    padding: 4rem var(--page-edge) 3rem;
-    color: var(--ink-soft);
-    font-size: 0.875rem;
-    text-align: center;
-}
-
-.site-footer__board {
-    display: grid;
-    justify-items: center;
-    gap: 0.75rem;
-}
-
-.site-footer p {
-    margin: 0;
-}
-
-.site-footer__links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem 1.25rem;
-}
-
-/* The plain footer keeps to Instagram, as before. */
-.site-footer__facebook,
-.site-footer__lockup {
-    display: none;
-}
-
-.site-footer__brand {
-    display: grid;
-    justify-items: center;
-    gap: 0.5rem;
-    margin-block-end: 0.5rem;
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: var(--display-weight);
-    letter-spacing: 0.08em;
-    text-decoration: none;
-}
-
-.site-footer__mark {
-    inline-size: 3rem;
-    block-size: auto;
-}
-
-/*
- * After the door (A) or the arch (B): the night outside the shop, its light
- * falling on the pavement, and the A-board out front holding the footer,
- * chalked by hand. TODO(trial): see the café's trial above.
- */
-
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer {
     --chalk: #EFE8DC;
     --chalk-soft: rgb(239 232 220 / 0.7);
     --board: #26292A;
     --timber: #6E4529;
-    --font-hand: var(--font-nanum-pen-script, 'Bradley Hand', cursive);
 
     position: relative;
-    padding-block: clamp(3rem, 8svh, 5rem) clamp(4rem, 12svh, 7rem);
+    display: grid;
+    justify-items: center;
+    padding: clamp(3rem, 8svh, 5rem) var(--page-edge) clamp(4rem, 12svh, 7rem);
     /* The shop's light, falling on the pavement round the board. */
     background:
         radial-gradient(ellipse 38% 46% at 50% 52%, rgb(242 170 90 / 0.13), rgb(242 170 90 / 0) 70%),
         linear-gradient(var(--night), #140C08);
     color: var(--chalk-soft);
-    font-family: var(--font-hand);
-    font-size: 1.375rem;
-    line-height: 1.25;
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    text-align: center;
 }
 
 /* The pavement's joints, fading into the dark. */
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer::before {
+.site-footer::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -2909,8 +2604,10 @@ html[data-entrance='arch'] .storefront {
     pointer-events: none;
 }
 
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board {
+.site-footer__board {
     position: relative;
+    display: grid;
+    justify-items: center;
     gap: 0.625rem;
     inline-size: min(100%, 24rem);
     padding: 1.75rem 1.5rem 2rem;
@@ -2929,8 +2626,8 @@ html[data-entrance='arch'] .storefront {
 }
 
 /* The A-board's legs, on the pavement. */
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board::before,
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board::after {
+.site-footer__board::before,
+.site-footer__board::after {
     content: '';
     position: absolute;
     inset-block-start: calc(100% + 0.75rem);
@@ -2940,46 +2637,53 @@ html[data-entrance='arch'] .storefront {
     background: linear-gradient(90deg, #5A3820, var(--timber));
 }
 
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board::before {
+.site-footer__board::before {
     inset-inline-start: 1rem;
     rotate: 6deg;
 }
 
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__board::after {
+.site-footer__board::after {
     inset-inline-end: 1rem;
     rotate: -6deg;
 }
 
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__brand {
+.site-footer p {
+    margin: 0;
+    text-wrap: balance;
+}
+
+.site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    margin-block-start: 0.25rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+/* The cream logo at the top of the board; its name is there for screen readers only. */
+.site-footer__brand {
+    display: grid;
+    justify-items: center;
+    margin-block-end: 0.5rem;
     color: var(--chalk);
-    font-family: var(--font-hand);
     font-size: 0;
 }
 
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__mark {
-    display: none;
-}
-
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__lockup {
-    display: block;
+.site-footer__lockup {
     inline-size: 6.5rem;
     block-size: auto;
     opacity: 0.92;
 }
 
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer__facebook {
-    display: inline;
-}
-
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer a {
+.site-footer a {
     color: var(--chalk);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
-}
-
-:is(html[data-entrance='door'], html[data-entrance='arch']) .site-footer .placeholder-stamp {
-    margin-block-start: 0.5rem;
-    font-size: 0.625rem;
 }
 
 /* Motion, only for visitors who have not asked for less of it. */

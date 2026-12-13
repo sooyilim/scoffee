@@ -143,9 +143,11 @@ test('the about book comes straight after the hero, opens on the family story an
     $response->assertDontSee('book-page__stamp');
 });
 
-test('the café section leads into the walkthrough', function () {
+test('the café section is the walk to the door, which leads into the walkthrough', function () {
     $response = $this->get('/home');
 
     $response->assertOk();
-    $response->assertSee('<a class="button button--light" href="'.url('/').'">Step inside</a>', false);
+    $response->assertSee('<a class="button button--light" href="'.url('/').'" data-door-open>Open the door</a>', false);
+    $response->assertDontSee('data-arch');
+    $response->assertDontSee('data-visit-video');
 });

@@ -19,7 +19,7 @@ export function BackToFlavours({ visible, onBack, onWalkIn, ref }: BackToFlavour
                 <svg className="ui-glass__icon" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M13 8H3.5M7.5 3.5 3 8l4.5 4.5" />
                 </svg>
-                <span>All flavours</span>
+                <span>Back</span>
             </button>
             {onWalkIn && (
                 <button type="button" className="back-to-flavours__walk-in" onClick={onWalkIn}>

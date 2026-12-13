@@ -5,9 +5,7 @@ import { setUpAboutBook } from './aboutBook';
 import { playBookArrival } from './aboutBookArrival';
 import { pageTurnEffects } from './aboutBookEffects';
 import { setUpCafeEntrance } from './cafeEntrance';
-import { setUpCafeEntranceTrial } from './cafeEntranceTrial';
 import { setUpKitchen } from './kitchenStory';
-import { setUpPageLayoutTrial } from './pageLayoutTrial';
 import { setUpReceipt } from './receipt';
 import { currentSection } from './lib/sectionNav';
 
@@ -16,13 +14,11 @@ import { currentSection } from './lib/sectionNav';
  * is complete without it: this only gathers the header into a glass pill that
  * marks the part of the page in view, eases the in-page links, reveals sections
  * as they arrive, brings in and turns the pages of the About book
- * (src/aboutBook.ts, src/aboutBookArrival.ts), plays
- * the kitchen and the oven along with the scroll (src/kitchenStory.ts), takes
- * the order on the receipt beside the menu (src/receipt.ts), walks up to the
- * café's door or through its arch (src/cafeEntrance.ts, being tried), and
- * plays the storefront loop while it is on screen. Visitors
- * who ask for less motion get plain jumps, pages that change without turning,
- * and still pictures.
+ * (src/aboutBook.ts, src/aboutBookArrival.ts), plays the kitchen and the oven
+ * along with the scroll (src/kitchenStory.ts), takes the order on the receipt
+ * beside the menu (src/receipt.ts), and walks up to the café's door
+ * (src/cafeEntrance.ts). Visitors who ask for less motion get plain jumps,
+ * pages that change without turning, and still pictures.
  */
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
@@ -48,14 +44,9 @@ if (aboutBook) {
 
 setUpKitchen();
 setUpReceipt();
-// TODO(trial): remove once the owner has picked the way into the café.
-setUpCafeEntranceTrial();
 setUpCafeEntrance();
 // After the book and the kitchen, which change how tall their sections are.
 setUpSectionNav();
-setUpStorefrontLoop();
-// TODO(trial): remove once the owner has placed the snapshots and words on the book's pages.
-setUpPageLayoutTrial();
 
 /**
  * The header gathers into a floating glass pill once the page has left the
@@ -246,36 +237,5 @@ function setUpReveals(): void {
             once: true,
             onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08 }),
         });
-    });
-}
-
-/** The storefront loop plays only while it is on screen, and never with reduced motion. */
-function setUpStorefrontLoop(): void {
-    const video = document.querySelector<HTMLVideoElement>('[data-visit-video]');
-
-    if (!video) {
-        return;
-    }
-
-    motion.add(FULL_MOTION, () => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    video.play().catch(() => {
-                        // Autoplay refused: the poster stays, which is the same storefront.
-                    });
-                } else {
-                    video.pause();
-                }
-            },
-            { threshold: 0.25 },
-        );
-
-        observer.observe(video);
-
-        return () => {
-            observer.disconnect();
-            video.pause();
-        };
     });
 }

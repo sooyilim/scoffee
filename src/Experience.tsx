@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { getFlavour } from './config/flavours';
-import { sconeModelFor } from './config/models';
 import { BELL, CLIPS } from './config/scenes';
 import { setMuted, useMuted } from './lib/bell';
-import { flavourOf, isIntro, isOverviewState, isProductState, renderModeFor } from './machine/experience';
+import { flavourOf, isIntro, isOverviewState, isProductState } from './machine/experience';
 import type { ExperienceSnapshot, ExperienceState } from './machine/types';
 import { useExperience } from './machine/useExperience';
 import type { PanoramaStatus } from './scenes/PanoramaScene';
@@ -17,9 +16,9 @@ import { SkipIntro } from './ui/SkipIntro';
 import { SoundToggle } from './ui/SoundToggle';
 
 /**
- * The owner has the way back from a flavour (with its offer to walk in from
- * the street), the sound switch and Find us off for now (14 Nov). Escape and
- * the browser's back button still leave a flavour. True brings them back.
+ * The owner has the offer to walk in from the street, the sound switch and
+ * Find us off for now (14 Nov). True brings them back. The way back from a
+ * flavour came back on its own (owner, 13 Dec).
  */
 const SHOWS_CORNER_CONTROLS = false;
 
@@ -56,14 +55,12 @@ export function Experience() {
                 onPress={() => (state.name === 'cabinet' ? dispatch({ type: 'SHOW_OVERVIEW' }) : requestBack())}
             />
             {SHOWS_CORNER_CONTROLS && BELL && <SoundToggle muted={muted} onToggle={() => setMuted(!muted)} />}
-            {SHOWS_CORNER_CONTROLS && (
-                <BackToFlavours
-                    visible={isProductState(state)}
-                    onBack={requestBack}
-                    // Restart is accepted only once the product has settled, so the offer waits until then.
-                    onWalkIn={snapshot.arrivedByDeepLink && state.name === 'product' ? () => dispatch({ type: 'RESTART' }) : null}
-                />
-            )}
+            <BackToFlavours
+                visible={isProductState(state)}
+                onBack={requestBack}
+                // Restart is accepted only once the product has settled, so the offer waits until then.
+                onWalkIn={SHOWS_CORNER_CONTROLS && snapshot.arrivedByDeepLink && state.name === 'product' ? () => dispatch({ type: 'RESTART' }) : null}
+            />
             {SHOWS_CORNER_CONTROLS && <FindUs />}
             <Loader visible={state.name === 'loading' || isPreparingOverview} label={loaderLabelFor(state, isPreparingOverview)} progress={null} />
 
@@ -85,9 +82,9 @@ function overviewDirectionFor(state: ExperienceState): 'toOverview' | 'toCabinet
 
 /**
  * Marks what stands in for footage or views that are not final yet. In the
- * overview, that is only the doorway view, when the 360° view cannot show; at
- * a 3D scone, the shapes standing in for its ingredients. A photo standing in for
- * a scone carries its own mark.
+ * overview, that is only the doorway view, when the 360° view cannot show.
+ * A flavour carries no mark (owner, 13 Dec); a photo standing in for a scone
+ * carries its own.
  */
 function fallbackNoteFor(snapshot: ExperienceSnapshot, reducedMotion: boolean, panoramaStatus: PanoramaStatus): string | null {
     const { state } = snapshot;
@@ -99,9 +96,6 @@ function fallbackNoteFor(snapshot: ExperienceSnapshot, reducedMotion: boolean, p
             return panoramaStatus === 'failed' && CLIPS.toOverview && !reducedMotion ? 'First takes · not final' : null;
         case 'overview':
             return panoramaStatus === 'failed' ? 'Doorway view stands in for the café overview' : null;
-        case 'revealing':
-        case 'product':
-            return sconeModelFor(state.flavour) && renderModeFor(snapshot, state.flavour) === '3d' ? 'Stand-in ingredients' : null;
         default:
             return null;
     }

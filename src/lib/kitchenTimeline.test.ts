@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOWL_CENTRE, BOWL_SLIDE, FILM, MAKING_LENGTH_VH, MAKING_SECTION_VH, MAKING_SEGMENTS, MAKING_START_VH, MAKING_STRETCHES, MIX_COPY_FROM_SLIDE, MIXER_FROM_SLIDE, makingFrame, makingProgress, mixingShotPose, ovenFrame, placeFilm } from './kitchenTimeline';
+import { BOWL_CENTRE, BOWL_SLIDE, clipsToShow, FILM, MAKING_LENGTH_VH, MAKING_SECTION_VH, MAKING_SEGMENTS, MAKING_START_VH, MAKING_STRETCHES, MIX_COPY_FROM_SLIDE, MIXER_FROM_SLIDE, makingFrame, makingProgress, mixingShotPose, ovenFrame, placeFilm } from './kitchenTimeline';
 
 describe('MAKING_STRETCHES', () => {
     it('lays the stretches end to end over the whole scroll', () => {
@@ -147,5 +147,32 @@ describe('ovenFrame', () => {
     it('bakes from cut dough to golden while the panel holds', () => {
         expect(ovenFrame(1, 0.5).bake).toBeCloseTo(0.5);
         expect(ovenFrame(1, 1).bake).toBe(1);
+    });
+});
+
+describe('clipsToShow', () => {
+    const ready = () => true;
+    const notReady = () => false;
+
+    it('keeps the clip going away up until the one coming in is ready', () => {
+        expect(clipsToShow(new Set(['mix']), new Set(['loop']), notReady)).toEqual(new Set(['loop']));
+    });
+
+    it('shows the clip coming in over the one going away for a frame, then lets the old one go', () => {
+        const swapping = clipsToShow(new Set(['mix']), new Set(['loop']), ready);
+
+        expect(swapping).toEqual(new Set(['mix', 'loop']));
+        expect(clipsToShow(new Set(['mix']), swapping, ready)).toEqual(new Set(['mix']));
+    });
+
+    it('keeps showing a wanted clip while it seeks again', () => {
+        expect(clipsToShow(new Set(['mix']), new Set(['mix']), notReady)).toEqual(new Set(['mix']));
+    });
+
+    it('swaps two clips for one without a gap', () => {
+        const swapping = clipsToShow(new Set(['mix']), new Set(['pour', 'mixer']), ready);
+
+        expect(swapping).toEqual(new Set(['mix', 'pour', 'mixer']));
+        expect(clipsToShow(new Set(['mix']), swapping, ready)).toEqual(new Set(['mix']));
     });
 });

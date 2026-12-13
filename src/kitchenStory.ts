@@ -1,5 +1,5 @@
 import { arrivalProgress, glider, pinnedProgress, scrubTo, wake, whileNearScreen } from './lib/scrollStage';
-import { BOWL_SLIDE, MAKING_SECTION_VH, makingFrame, makingProgress, mixingShotPose, ovenFrame, placeFilm } from './lib/kitchenTimeline';
+import { BOWL_SLIDE, clipsToShow, MAKING_SECTION_VH, makingFrame, makingProgress, mixingShotPose, ovenFrame, placeFilm } from './lib/kitchenTimeline';
 
 /**
  * The home page's kitchen (#story) and oven (#oven), played by the scroll.
@@ -22,6 +22,9 @@ const LOOP_ENTRY = 70 / 48;
 
 /** How far above its place the mixer starts, in film pixels. */
 const MIXER_DROP = 460;
+
+/** How long, in seconds, a clip going out waits for the one coming in before giving way anyway (a film that won't load). */
+const SWAP_PATIENCE = 0.5;
 
 /** The oven section is this tall, in screen heights: the oven holds still, baking, for all but one of them. */
 const OVEN_LENGTH = 2.6;
@@ -50,9 +53,12 @@ function setUpMaking(): void {
     }
 
     const copies = Array.from(section.querySelectorAll<HTMLElement>('[data-making-copy]'));
+    const clips: HTMLElement[] = [pour, mixer, mix, loop];
     const closeUp = window.matchMedia(CLOSE_UP);
     const glide = glider();
     let looping = false;
+    let shown = new Set<HTMLElement>(clips);
+    let waiting = 0;
 
     section.classList.add('is-scrubbed');
     section.style.blockSize = `${MAKING_SECTION_VH}svh`;
@@ -80,38 +86,55 @@ function setUpMaking(): void {
         // The film starts while the kitchen is still sliding up over the book, not once it fills the screen.
         const frame = makingFrame(glide(makingProgress(section.getBoundingClientRect().top, screen.height), seconds));
         const place = placeFilm(screen, frame.slide, closeUp.matches);
+        const wanted = new Set<HTMLElement>();
 
         film.style.transform = `translate(${place.x.toFixed(1)}px, ${place.y.toFixed(1)}px) scale(${place.scale.toFixed(4)})`;
 
-        pour.classList.toggle('is-hidden', frame.pour === null);
-
         if (frame.pour !== null) {
+            wanted.add(pour);
             scrubTo(pour, frame.pour, FILM_FRAME);
             pour.style.transform = `translate(${(BOWL_SLIDE.x * frame.slide).toFixed(1)}px, ${(BOWL_SLIDE.y * frame.slide).toFixed(1)}px) scale(${(1 + (BOWL_SLIDE.scale - 1) * frame.slide).toFixed(4)})`;
         }
 
         // The mixer drops in to exactly the mixing shot's first frame, which then takes over. It starts while the bowl is still gliding, and keeps over it.
-        mixer.classList.toggle('is-hidden', frame.mixer === null);
-
         if (frame.mixer !== null) {
             const pose = mixingShotPose(frame.slide);
             const drop = -MIXER_DROP * (1 - frame.mixer) ** 2 * pose.scale;
 
+            wanted.add(mixer);
             mixer.style.transform = `translate(${pose.x.toFixed(1)}px, ${(pose.y + drop).toFixed(1)}px) scale(${pose.scale.toFixed(4)})`;
         }
 
-        mix.classList.toggle('is-hidden', frame.mix === null);
-
         if (frame.mix !== null) {
+            wanted.add(mix);
             scrubTo(mix, frame.mix, FILM_FRAME);
         }
 
-        loop.classList.toggle('is-hidden', !frame.looping);
+        if (frame.looping) {
+            wanted.add(loop);
+        }
+
         setLooping(frame.looping);
+
+        // A clip coming in waits for its frame while the one going out stays up, so a swap never flashes; back from far away, all at once.
+        const settled = [...wanted].every((clip) => shown.has(clip));
+
+        waiting = settled ? 0 : waiting + seconds;
+
+        shown =
+            seconds === Infinity || waiting > SWAP_PATIENCE
+                ? wanted
+                : clipsToShow(wanted, shown, (clip) => !(clip instanceof HTMLVideoElement) || hasFrame(clip));
+        clips.forEach((clip) => clip.classList.toggle('is-hidden', !shown.has(clip)));
 
         copies.forEach((copy) => copy.classList.toggle('is-shown', copy.dataset.makingCopy === frame.copy));
         hint.style.opacity = frame.hint ? '1' : '0';
     });
+}
+
+/** A video has a picture to show for the time it was set to: not still seeking, and that frame decoded. */
+function hasFrame(video: HTMLVideoElement): boolean {
+    return !video.seeking && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
 }
 
 function setUpOven(): void {
